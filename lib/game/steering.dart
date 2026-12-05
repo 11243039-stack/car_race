@@ -34,12 +34,12 @@ class TiltSteering {
     raw *= _convention;
     if (invert) raw = -raw;
 
-    // Full lock needs ~45° of tilt; small tilts give fine control.
-    const dead = 0.8;
-    final full = 7.0 / sensitivity;
+    // Full lock at ~25° of tilt, small dead zone, slight curve for control.
+    const dead = 0.45;
+    final full = 4.2 / sensitivity;
     final mag = ((raw.abs() - dead) / (full - dead)).clamp(0.0, 1.0);
-    final target = raw.sign * math.pow(mag, 1.6).toDouble();
-    value += (target - value) * math.min(1.0, dt * 8);
+    final target = raw.sign * math.pow(mag, 1.25).toDouble();
+    value += (target - value) * math.min(1.0, dt * 10);
     return value;
   }
 }
