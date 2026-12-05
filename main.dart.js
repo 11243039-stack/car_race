@@ -295,11 +295,11 @@ ap9(a){var s,r,q,p=new Float32Array(16)
 for(s=0;s<4;++s)for(r=s*4,q=0;q<4;++q)p[q*4+s]=a[r+q]
 return p},
 aCi(a){var s,r,q,p=new Float32Array(9)
-for(s=a.length,r=0;r<9;++r){q=B.ns[r]
+for(s=a.length,r=0;r<9;++r){q=B.nr[r]
 if(q<s)p[r]=a[q]
 else p[r]=0}return p},
 aCj(a){var s,r,q,p=new Float32Array(9)
-for(s=a.length,r=0;r<9;++r){q=B.ns[r]
+for(s=a.length,r=0;r<9;++r){q=B.nr[r]
 if(q<s)p[r]=a[q]
 else p[r]=0}return p},
 aCg(a){var s,r,q
@@ -7489,20 +7489,20 @@ case 4:s="Body / Weight"
 break
 default:s=null}return s},
 axG(a){var s
-switch(a.a){case 0:s="\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27\u0e2a\u0e39\u0e07\u0e2a\u0e38\u0e14\u0e41\u0e25\u0e30\u0e2d\u0e31\u0e15\u0e23\u0e32\u0e40\u0e23\u0e48\u0e07"
+switch(a.a){case 0:s="Top speed and acceleration"
 break
-case 1:s="\u0e01\u0e32\u0e23\u0e40\u0e01\u0e32\u0e30\u0e16\u0e19\u0e19\u0e41\u0e25\u0e30\u0e01\u0e32\u0e23\u0e40\u0e25\u0e35\u0e49\u0e22\u0e27"
+case 1:s="Grip and steering"
 break
-case 2:s="\u0e02\u0e19\u0e32\u0e14\u0e40\u0e01\u0e08\u0e41\u0e25\u0e30\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27\u0e0a\u0e32\u0e23\u0e4c\u0e08 Nitro"
+case 2:s="Nitro gauge size and charge rate"
 break
-case 3:s="\u0e14\u0e23\u0e34\u0e1f\u0e15\u0e4c\u0e07\u0e48\u0e32\u0e22\u0e02\u0e36\u0e49\u0e19 \u0e44\u0e14\u0e49\u0e04\u0e30\u0e41\u0e19\u0e19\u0e21\u0e32\u0e01\u0e02\u0e36\u0e49\u0e19"
+case 3:s="Easier drifts, more drift points"
 break
-case 4:s="\u0e04\u0e27\u0e32\u0e21\u0e17\u0e19\u0e17\u0e32\u0e19 \u0e0a\u0e19\u0e41\u0e25\u0e49\u0e27\u0e40\u0e2a\u0e35\u0e22\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27\u0e19\u0e49\u0e2d\u0e22\u0e25\u0e07"
+case 4:s="Durability: lose less speed in crashes"
 break
 default:s=null}return s},
 aii(a,b){var s=new A.aeH(b)
 return new A.Rs(a,a.w*(1+0.04*s.$1(B.kZ)),a.x*(1+0.06*s.$1(B.kZ)),a.y*(1+0.03*s.$1(B.l_)),a.z*(1+0.06*s.$1(B.l_)),a.Q*(1-0.05*s.$1(B.l1)),a.as*(1+0.1*s.$1(B.l1)),a.at*(1+0.15*s.$1(B.l0)),a.ax*(1+0.08*s.$1(B.l0)),a.ay,Math.min(0.95,a.ch+0.04*s.$1(B.l2)),a.CW*(1+0.05*s.$1(B.l2)))},
-rn(a){return B.c.Cp(B.nq,new A.aeD(a),new A.aeE())},
+rn(a){return B.c.Cp(B.nt,new A.aeD(a),new A.aeE())},
 rA(a,b,c,d){return new A.lA(a,b,c,d)},
 Cm:function Cm(a,b){this.a=a
 this.b=b},
@@ -7620,11 +7620,11 @@ case 2:s=0.97
 break
 default:s=null}return s},
 axa(a){var s
-switch(a.a){case 0:s="\u0e41\u0e2b\u0e49\u0e07"
+switch(a.a){case 0:s="Dry"
 break
-case 1:s="\u0e17\u0e23\u0e32\u0e22"
+case 1:s="Sand"
 break
-case 2:s="\u0e40\u0e1b\u0e35\u0e22\u0e01"
+case 2:s="Wet"
 break
 default:s=null}return s},
 HI:function HI(a,b){this.a=a
@@ -7932,7 +7932,7 @@ aAM(a){var s,r,q,p,o=a.b,n=o.c===B.aV?$.afy():$.afx(),m=A.c([],t._A)
 for(s=0;s<3;++s){r=n[s]
 q=A.aii(r.b,B.tB)
 p=n[s]
-m.push(new A.fF(r.a,q,!1,p.c,B.GK[B.j.aR(s,3)],p.d,B.l,B.l))}m.push(new A.fF("\u0e04\u0e38\u0e13",A.aii(o,a.c),!0,1,0,!1,B.l,B.l))
+m.push(new A.fF(r.a,q,!1,p.c,B.GK[B.j.aR(s,3)],p.d,B.l,B.l))}m.push(new A.fF("You",A.aii(o,a.c),!0,1,0,!1,B.l,B.l))
 o=new A.a_Q(A.axz(a.a),2,m,A.c([],t.XT),A.c([],t.qk),A.c([],t.gF))
 o.a3f()
 o.a3g()
@@ -8190,7 +8190,7 @@ _.a=d},
 afo:function afo(a,b){this.a=a
 this.b=b},
 afn:function afn(a){this.a=a},
-aor(a,b,c){var s=B.nt[B.j.bo(a-1,0,3)],r=c===B.aV?1:1.8
+aor(a,b,c){var s=B.ns[B.j.bo(a-1,0,3)],r=c===B.aV?1:1.8
 return B.d.aa(s*(1+0.3*b)*r)},
 aoZ(a,b){return A.dT(a,!1).kM(A.va(new A.aff(b),null,t.vJ))},
 aeF(a){var s=0,r=A.V(t.H)
@@ -8198,7 +8198,7 @@ var $async$aeF=A.W(function(b,c){if(b===1)return A.S(c,r)
 for(;;)switch(s){case 0:s=$.c7().vT(B.dI)?2:3
 break
 case 2:s=4
-return A.R(A.q_(a,B.LL),$async$aeF)
+return A.R(A.q_(a,B.LM),$async$aeF)
 case 4:case 3:return A.T(null,r)}})
 return A.U($async$aeF,r)},
 aff:function aff(a){this.a=a},
@@ -38857,13 +38857,13 @@ a1=A.c([s,o,m,h,l,A.i_(18,A.p1(B.bF,e.KL(k,a1,!0,e.z.a!==0?1:0),new A.ab5(e),new
 s=c.e
 if(!(s<=0))a1.push(A.lM(A.aU(""+B.j.bo(B.d.jn(s),1,3),A.cS(d,d,B.b7,d,d,d,d,d,d,d,d,110,d,d,B.V,d,1.05,!0,d,d,d,d,d,B.ar,d,d),d),d,d))
 if(c.e<=0&&c.f<0.8&&!c.r)a1.push(A.lM(A.aU("GO!",A.cS(d,d,B.cj,d,d,d,d,d,d,d,d,90,d,d,B.V,d,1.05,!0,d,d,d,d,d,B.ar,d,d),d),d,d))
-if(c.r)a1.push(A.lM(A.rj(A.dh(A.c([A.aU("FINISH",A.cS(d,d,B.h,d,d,d,d,d,d,d,d,56,d,d,B.V,d,1.05,!0,d,d,d,d,d,B.ar,d,d),d),A.aU("\u0e2d\u0e31\u0e19\u0e14\u0e31\u0e1a "+a,A.cS(d,d,B.b7,d,d,d,d,d,d,d,d,26,d,d,B.bE,d,1.05,!0,d,d,d,d,d,B.ar,d,d),d)],a0),B.Y,B.aW)),d,d))
-if(!e.at&&c.f<8)a1.push(A.i_(120,new A.eH(!0,A.lM(A.rj(A.aU("\u0e44\u0e21\u0e48\u0e1e\u0e1a\u0e40\u0e0b\u0e19\u0e40\u0e0b\u0e2d\u0e23\u0e4c\u0e40\u0e2d\u0e35\u0e22\u0e07: \u0e43\u0e0a\u0e49 \u2190 \u2192 \u0e40\u0e25\u0e35\u0e49\u0e22\u0e27, Space \u0e40\u0e1a\u0e23\u0e01/\u0e14\u0e23\u0e34\u0e1f\u0e15\u0e4c, Shift Nitro",A.cS(d,d,B.h,d,d,d,d,d,d,d,d,13,d,d,B.fI,d,1.05,!0,d,d,d,d,d,B.ar,d,d),d)),d,d),d),d,d,0,0,d,d))
+if(c.r)a1.push(A.lM(A.rj(A.dh(A.c([A.aU("FINISH",A.cS(d,d,B.h,d,d,d,d,d,d,d,d,56,d,d,B.V,d,1.05,!0,d,d,d,d,d,B.ar,d,d),d),A.aU("Position "+a,A.cS(d,d,B.b7,d,d,d,d,d,d,d,d,26,d,d,B.bE,d,1.05,!0,d,d,d,d,d,B.ar,d,d),d)],a0),B.Y,B.aW)),d,d))
+if(!e.at&&c.f<8)a1.push(A.i_(120,new A.eH(!0,A.lM(A.rj(A.aU("No tilt sensor: \u2190 \u2192 steer, Space brake/drift, Shift Nitro",A.cS(d,d,B.h,d,d,d,d,d,d,d,d,13,d,d,B.fI,d,1.05,!0,d,d,d,d,d,B.ar,d,d),d)),d,d),d),d,d,0,0,d,d))
 return A.pY(B.dx,a1,B.dl)},
 KL(a,b,c,d){var s=null,r=b.b9(c?0.28+0.25*d:0.12),q=A.afS(B.h.b9(c?0.85:0.3),3)
 return A.di(B.U,A.aU(a,A.cS(s,s,B.h.b9(c?1:0.5),s,s,s,s,s,s,s,s,16,s,s,B.V,s,1.05,!0,s,s,s,s,s,B.ar,s,s),B.cI),s,new A.ci(r,s,q,s,s,s,B.eW),104,s,s,104)},
 a2X(){var s=null
-return A.a_z(0,A.di(B.U,A.dh(A.c([A.aU("\u0e2b\u0e22\u0e38\u0e14\u0e0a\u0e31\u0e48\u0e27\u0e04\u0e23\u0e32\u0e27",A.cS(s,s,B.h,s,s,s,s,s,s,s,s,34,s,s,B.V,s,1.05,!0,s,s,s,s,s,B.ar,s,s),s),B.NZ,A.U5(B.Kw,new A.ab9(this),s),B.hG,A.alz(B.Kv,this.ga3o())],t.p),B.Y,B.aW),B.K,s,s,s,s,s))}}
+return A.a_z(0,A.di(B.U,A.dh(A.c([A.aU("Paused",A.cS(s,s,B.h,s,s,s,s,s,s,s,s,34,s,s,B.V,s,1.05,!0,s,s,s,s,s,B.ar,s,s),s),B.NZ,A.U5(B.Kw,new A.ab9(this),s),B.hG,A.alz(B.Kv,this.ga3o())],t.p),B.Y,B.aW),B.K,s,s,s,s,s))}}
 A.aba.prototype={
 $3(a,b,c){return this.a.a1c(a)},
 $S:346}
@@ -38898,7 +38898,7 @@ $0(){return this.a.Q=!1},
 $S:0}
 A.N_.prototype={
 N(a){var s=null
-return A.a_z(0,A.di(B.U,A.dh(A.c([new A.jp(A.axD(1.5707963267948966),B.U,!0,s,B.EF,s),B.kK,B.SJ],t.p),B.Y,B.aW),B.BI,s,s,s,B.DX,s))}}
+return A.a_z(0,A.di(B.U,A.dh(A.c([new A.jp(A.axD(1.5707963267948966),B.U,!0,s,B.EF,s),B.kK,B.SL],t.p),B.Y,B.aW),B.BI,s,s,s,B.DX,s))}}
 A.B4.prototype={
 l(){var s=this,r=s.cL$
 if(r!=null)r.L(s.gls())
@@ -39002,7 +39002,7 @@ if(g.dy)a1-=l
 a2=Math.abs(a1)
 a8=B.d.bo(a2/140,0.35,1)
 a3=B.d.bo(a1/a3,0,1.2)
-a9=g.cy*e.d*a8*(1-0.25*a3)
+a9=g.cy*e.d*a8*(1-0.4*a3)
 a3=g.dy
 if(a3)a9*=1.45
 g.w=A.Q6(g.w+a9*c4)
@@ -39254,11 +39254,11 @@ if(s===90)r=f
 else r=s===-90||s===270?-f:-e
 r*=m.a
 if(c)r=-r
-q=B.d.bo((Math.abs(r)-0.6)/(4.6/d-0.6),0,1)
+q=B.d.bo((Math.abs(r)-0.8)/(7/d-0.8),0,1)
 p=J.e2(r)
-o=Math.pow(q,1.15)
+o=Math.pow(q,1.6)
 n=m.b
-return m.b=n+(p*o-n)*Math.min(1,b*14)}}
+return m.b=n+(p*o-n)*Math.min(1,b*8)}}
 A.a5e.prototype={
 WM(a1,a2){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a=this,a0=A.axB(a.a.w)
 for(s=0,r=0;q=a0.length,r<q;r=p){p=r+1
@@ -39413,12 +39413,12 @@ n.y4()
 case 1:return A.T(q,r)}})
 return A.U($async$pB,r)},
 N(a){var s=null,r=this.d
-return A.a1w(B.fm,A.E2(B.bc,A.wx(!0,A.lM(A.dh(A.c([B.SD,B.SK,B.O0,A.aU(r==null?"\u0e41\u0e15\u0e30\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e23\u0e34\u0e48\u0e21":r,B.yN,B.cI),B.hG,B.SG],t.p),B.Y,B.aW),s,s),B.aP,!0),B.b9,!1,s,s,s,s,s,s,s,s,s,s,s,s,s,s,this.ga1P(),s,s,s,s,s,s))}}
+return A.a1w(B.fm,A.E2(B.bc,A.wx(!0,A.lM(A.dh(A.c([B.SB,B.SN,B.O0,A.aU(r==null?"Tap to start":r,B.yN,B.cI),B.hG,B.SP],t.p),B.Y,B.aW),s,s),B.aP,!0),B.b9,!1,s,s,s,s,s,s,s,s,s,s,s,s,s,s,this.ga1P(),s,s,s,s,s,s))}}
 A.acL.prototype={
-$0(){return this.a.d="\u0e01\u0e33\u0e25\u0e31\u0e07\u0e02\u0e2d\u0e2a\u0e34\u0e17\u0e18\u0e34\u0e4c\u0e43\u0e0a\u0e49\u0e40\u0e0b\u0e19\u0e40\u0e0b\u0e2d\u0e23\u0e4c...\n(\u0e16\u0e49\u0e32\u0e44\u0e21\u0e48\u0e21\u0e35\u0e1b\u0e4a\u0e2d\u0e1b\u0e2d\u0e31\u0e1b \u0e43\u0e2b\u0e49\u0e41\u0e15\u0e30\u0e2b\u0e19\u0e49\u0e32\u0e08\u0e2d\u0e2d\u0e35\u0e01\u0e04\u0e23\u0e31\u0e49\u0e07)"},
+$0(){return this.a.d="Requesting motion sensor access...\n(If no prompt appears, tap the screen again)"},
 $S:0}
 A.acM.prototype={
-$0(){return this.a.d="\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a\u0e2a\u0e34\u0e17\u0e18\u0e34\u0e4c\u0e40\u0e0b\u0e19\u0e40\u0e0b\u0e2d\u0e23\u0e4c ("+this.b+")\n\u0e40\u0e25\u0e48\u0e19\u0e15\u0e48\u0e2d\u0e44\u0e14\u0e49\u0e14\u0e49\u0e27\u0e22\u0e04\u0e35\u0e22\u0e4c\u0e1a\u0e2d\u0e23\u0e4c\u0e14 \u0e2b\u0e23\u0e37\u0e2d\u0e41\u0e15\u0e30\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e25\u0e2d\u0e07\u0e43\u0e2b\u0e21\u0e48"},
+$0(){return this.a.d="Motion sensor not allowed ("+this.b+")\nYou can still play with a keyboard"},
 $S:0}
 A.acN.prototype={
 $1(a){return B.IQ},
@@ -39455,7 +39455,7 @@ N(a){var s=null
 return new A.cl(B.DO,A.eP(A.c([A.i6(A.aU(this.c,B.yR,s),s,92),A.fY(A.ajO(A.dg(4),new A.v_(8,B.d.bo(this.d,0,1),B.iI,s,new A.rC(this.e,t.Jn),s,s,s)),1)],t.p),B.Y,B.ae,B.a_),s)}}
 A.afo.prototype={
 $1(a){var s=null,r=A.aU(this.a,B.Qw,s),q=A.a3D(A.aU(this.b,B.Pi,s),s)
-return A.ajr(A.c([A.U5(B.SB,new A.afn(a),s)],t.p),B.c_,q,r)},
+return A.ajr(A.c([A.U5(B.SR,new A.afn(a),s)],t.p),B.c_,q,r)},
 $S:120}
 A.afn.prototype={
 $0(){return A.dT(this.a,!1).dw()},
@@ -39485,9 +39485,9 @@ A.aa9.prototype={
 $0(){},
 $S:0}
 A.aae.prototype={
-$2(a,b){var s,r=null,q=b.b>b.d,p=q?B.ak:B.Y,o=this.b.a,n=this.c,m=n.c===B.aV?"Class C":"Class B",l=t.p,k=A.dh(A.c([B.SF,B.SS,B.c8,new A.mG(o,r),B.c9,A.aU("\u0e23\u0e16\u0e17\u0e35\u0e48\u0e43\u0e0a\u0e49: "+n.b+" ("+m+")",B.Pk,r)],l),p,B.aW)
+$2(a,b){var s,r=null,q=b.b>b.d,p=q?B.ak:B.Y,o=this.b.a,n=this.c,m=n.c===B.aV?"Class C":"Class B",l=t.p,k=A.dh(A.c([B.SI,B.SS,B.c8,new A.mG(o,r),B.c9,A.aU("Car: "+n.b+" ("+m+")",B.Pk,r)],l),p,B.aW)
 p=this.a
-s=A.dh(A.c([new A.fs("CAREER","\u0e41\u0e02\u0e48\u0e07\u0e17\u0e35\u0e25\u0e30\u0e2a\u0e19\u0e32\u0e21 \u0e2b\u0e32\u0e40\u0e07\u0e34\u0e19\u0e0b\u0e37\u0e49\u0e2d\u0e23\u0e16\u0e41\u0e25\u0e30\u0e2d\u0e31\u0e1b\u0e40\u0e01\u0e23\u0e14",new A.aaa(p),B.ap,B.Es,r),B.c8,new A.fs("CHAMPIONSHIP","3 \u0e2a\u0e19\u0e32\u0e21 \u0e2a\u0e19\u0e32\u0e21\u0e25\u0e30 2 \u0e23\u0e2d\u0e1a \u0e40\u0e01\u0e47\u0e1a\u0e04\u0e30\u0e41\u0e19\u0e19\u0e0a\u0e34\u0e07\u0e41\u0e0a\u0e21\u0e1b\u0e4c",new A.aab(p),B.BP,B.Er,r),B.c8,A.eP(A.c([A.fY(new A.fs("\u0e42\u0e23\u0e07\u0e23\u0e16","\u0e40\u0e25\u0e37\u0e2d\u0e01 \u0e0b\u0e37\u0e49\u0e2d \u0e2d\u0e31\u0e1b\u0e40\u0e01\u0e23\u0e14",new A.aac(p),B.BA,B.Et,r),1),B.hF,A.fY(new A.fs("\u0e15\u0e31\u0e49\u0e07\u0e04\u0e48\u0e32","\u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e01\u0e32\u0e23\u0e40\u0e2d\u0e35\u0e22\u0e07",new A.aad(p),B.BG,B.Ex,r),1)],l),B.Y,B.ae,B.a_)],l),B.d2,B.aW)
+s=A.dh(A.c([new A.fs("CAREER","Race single tracks, earn money for cars and upgrades",new A.aaa(p),B.ap,B.Es,r),B.c8,new A.fs("CHAMPIONSHIP","3 tracks, 2 laps each. Score points for the title",new A.aab(p),B.BP,B.Er,r),B.c8,A.eP(A.c([A.fY(new A.fs("GARAGE","Select, buy, upgrade",new A.aac(p),B.BA,B.Et,r),1),B.hF,A.fY(new A.fs("SETTINGS","Tilt test",new A.aad(p),B.BG,B.Ex,r),1)],l),B.Y,B.ae,B.a_)],l),B.d2,B.aW)
 return A.lM(A.a3D(q?A.eP(A.c([new A.m7(1,B.jt,k,r),B.NX,A.i6(s,r,380)],l),B.Y,B.jV,B.a_):A.dh(A.c([k,B.O_,s],l),B.Y,B.a_),B.DV),r,r)},
 $S:404}
 A.aaa.prototype={
@@ -39530,11 +39530,11 @@ case 4:if(p.c!=null)p.ar(new A.a7e())
 case 1:return A.T(q,r)}})
 return A.U($async$pL,r)},
 N(a){var s,r,q,p=null,o=A.rn($.c7().c),n=t.p,m=A.c([new A.mG($.c7().a,p)],n),l=o.c===B.aV,k=l?"Class C":"Class B",j=l?$.afy():$.afx()
-j=A.c([A.aU("\u0e23\u0e16: "+o.b+" \xb7 \u0e04\u0e39\u0e48\u0e41\u0e02\u0e48\u0e07 "+k+": "+new A.a6(j,new A.a7f(),A.Z(j).h("a6<1,v>")).bf(0,", "),B.cJ,p),B.c8],n)
+j=A.c([A.aU("Car: "+o.b+" \xb7 "+k+" rivals: "+new A.a6(j,new A.a7f(),A.Z(j).h("a6<1,v>")).bf(0,", "),B.cJ,p),B.c8],n)
 for(s=0;s<3;++s){k=B.cr[s]
-r=B.nt[B.j.bo(0,0,3)]
+r=B.ns[B.j.bo(0,0,3)]
 q=l?1:1.8
-B.c.K(j,A.c([new A.xL(k,s,new A.a7g(this,s),"\u0e0a\u0e19\u0e30\u0e44\u0e14\u0e49 $"+B.d.aa(r*(1+0.3*s)*q),!1,p),B.c8],n))}return new A.kF("CAREER",A.v1(j,B.iX),m,!0,p)}}
+B.c.K(j,A.c([new A.xL(k,s,new A.a7g(this,s),"Win $"+B.d.aa(r*(1+0.3*s)*q),!1,p),B.c8],n))}return new A.kF("CAREER",A.v1(j,B.iX),m,!0,p)}}
 A.a7h.prototype={
 $1(a){var s=this.a.c
 s.toString
@@ -39542,7 +39542,7 @@ return A.q_(s,B.xr)},
 $S:6}
 A.a7d.prototype={
 $1(a){var s=this.a
-return new A.n3(s,A.c([new A.af("\u0e40\u0e07\u0e34\u0e19\u0e23\u0e32\u0e07\u0e27\u0e31\u0e25\u0e2d\u0e31\u0e19\u0e14\u0e31\u0e1a "+s.c,this.b),new A.af("\u0e42\u0e1a\u0e19\u0e31\u0e2a Drift Score",this.c)],t.r1),null,null)},
+return new A.n3(s,A.c([new A.af("Prize for P"+s.c,this.b),new A.af("Drift Score bonus",this.c)],t.r1),null,null)},
 $S:124}
 A.a7e.prototype={
 $0(){},
@@ -39555,7 +39555,7 @@ $0(){return this.a.pL(this.b)},
 $S:0}
 A.xL.prototype={
 N(a){var s=this,r=null,q=s.c,p=q.x,o=A.dg(14),n=A.dg(14),m=s.e,l=A.dg(10),k=A.afS(p.e,3),j=t.p
-j=A.c([A.di(B.U,A.aU(""+(s.d+1),B.PI,r),r,new A.ci(p.a,r,k,l,r,r,B.an),64,r,r,64),B.yp,A.fY(A.dh(A.c([A.aU(q.b+" ("+q.c+")",B.Ph,r),A.aU("\u0e1e\u0e37\u0e49\u0e19\u0e1c\u0e34\u0e27: "+A.axa(q.d)+" \xb7 \u0e04\u0e27\u0e32\u0e21\u0e22\u0e32\u0e01: "+q.e,B.QA,r),A.aU(q.f,B.RX,r)],j),B.ak,B.a_),1)],j)
+j=A.c([A.di(B.U,A.aU(""+(s.d+1),B.PI,r),r,new A.ci(p.a,r,k,l,r,r,B.an),64,r,r,64),B.yp,A.fY(A.dh(A.c([A.aU(q.b+" ("+q.c+")",B.Ph,r),A.aU("Surface: "+A.axa(q.d)+" \xb7 Difficulty: "+q.e,B.QA,r),A.aU(q.f,B.RX,r)],j),B.ak,B.a_),1)],j)
 if(s.r)j.push(B.EH)
 q=s.f
 if(q!=null)j.push(new A.cl(B.E0,A.aU(q,B.OL,r),r))
@@ -39571,7 +39571,7 @@ this.KF()
 $.a1.ok$.push(new A.a7m(this))},
 KF(){var s,r,q=this.f
 q.M(0)
-q.n(0,"\u0e04\u0e38\u0e13",0)
+q.n(0,"You",0)
 s=this.ghF().c===B.aV?$.afy():$.afx()
 r=0
 for(;r<3;++r)q.n(0,s[r].a,0)},
@@ -39590,21 +39590,21 @@ return A.R(A.aoZ(a0,new A.vZ(a,p.ghF(),b.Dc(p.ghF().a))),$async$lj)
 case 3:o=a2
 if(o==null||p.c==null){s=1
 break}for(a0=o.b,n=a0.length,m=p.f,l=0;l<a0.length;a0.length===n||(0,A.r)(a0),++l){k=a0[l]
-j=k.c?"\u0e04\u0e38\u0e13":k.a
+j=k.c?"You":k.a
 i=m.i(0,j)
 if(i==null)i=0
-m.n(0,j,i+B.nr[B.j.bo(k.b-1,0,3)])}a0=o.c
+m.n(0,j,i+B.nq[B.j.bo(k.b-1,0,3)])}a0=o.c
 p.r.push(a0)
 h=B.d.aa(A.aor(a0,p.e,p.ghF().c)*0.6)
 g=B.j.c_(o.d,8)
 b.a=b.a+(h+g);++p.e
-f=A.c([new A.af("\u0e40\u0e07\u0e34\u0e19\u0e23\u0e32\u0e07\u0e27\u0e31\u0e25\u0e2a\u0e19\u0e32\u0e21",h),new A.af("\u0e42\u0e1a\u0e19\u0e31\u0e2a Drift Score",g)],t.r1)
+f=A.c([new A.af("Race prize",h),new A.af("Drift Score bonus",g)],t.r1)
 if(p.e>=3){a0=p.w=!0
 e=p.gre()
 n=B.Fa[B.j.bo(e-1,0,3)]
 d=B.d.aa(n*(p.ghF().c===B.aV?1:1.8))
 b.a+=d
-f.push(new A.af("\u0e42\u0e1a\u0e19\u0e31\u0e2a\u0e08\u0e1a\u0e41\u0e0a\u0e21\u0e1b\u0e4c\u0e2d\u0e31\u0e19\u0e14\u0e31\u0e1a "+e,d))
+f.push(new A.af("Championship P"+e+" bonus",d))
 j=p.ghF().c.b
 c=b.e.i(0,j)
 if(c!=null?e<c:a0)b.e.n(0,j,e)}A.jY("circuit_rush_profile_v1",B.aM.iC($.c7().f_(),null))
@@ -39626,33 +39626,33 @@ break
 case 8:a0=p.c
 a0.toString
 s=10
-return A.R(A.q_(a0,B.LM),$async$lj)
+return A.R(A.q_(a0,B.LL),$async$lj)
 case 10:case 9:case 6:case 1:return A.T(q,r)}})
 return A.U($async$lj,r)},
 a3U(){this.ar(new A.a7k(this))},
 N(a){var s,r,q,p,o,n,m,l,k,j,i=this,h=null,g=i.gR5(),f=i.ghF().c===B.aV?"Class C":"Class B",e=t.p
-f=A.c([A.aU(f+" \xb7 \u0e23\u0e16 "+i.ghF().b,B.cJ,h),B.c9],e)
+f=A.c([A.aU(f+" \xb7 Car: "+i.ghF().b,B.cJ,h),B.c9],e)
 for(s=i.r,r=0;r<3;++r){q=B.cr[r]
 p=i.e
 o=r<s.length?"P"+s[r]:h
 B.c.K(f,A.c([new A.xL(q,r,h,o,r<p,h),B.c9],e))}f.push(B.hH)
 if(!i.w){s=i.e
-q=s===0?"\u0e40\u0e23\u0e34\u0e48\u0e21 Championship":"\u0e41\u0e02\u0e48\u0e07\u0e2a\u0e19\u0e32\u0e21\u0e17\u0e35\u0e48 "+(s+1)
-f.push(new A.fs(q,B.cr[s].b,i.ga2h(),B.ap,B.Ev,h))}else f.push(new A.fs("\u0e40\u0e23\u0e34\u0e48\u0e21 Championship \u0e43\u0e2b\u0e21\u0e48",h,i.ga3T(),B.ap,B.Ew,h))
+q=s===0?"Start Championship":"Race "+(s+1)+" of 3"
+f.push(new A.fs(q,B.cr[s].b,i.ga2h(),B.ap,B.Ev,h))}else f.push(new A.fs("New Championship",h,i.ga3T(),B.ap,B.Ew,h))
 n=A.v1(f,B.mZ)
 f=A.dg(14)
-s=A.c([A.aU(i.w?"\u0e1c\u0e25\u0e41\u0e0a\u0e21\u0e1b\u0e4c\u0e2a\u0e38\u0e14\u0e17\u0e49\u0e32\u0e22":"\u0e15\u0e32\u0e23\u0e32\u0e07\u0e04\u0e30\u0e41\u0e19\u0e19",B.OK,h),B.hH,B.SO,B.c9],e)
+s=A.c([A.aU(i.w?"Final Standings":"Standings",B.OK,h),B.hH,B.Sz,B.c9],e)
 for(r=0;r<g.length;r=m){m=r+1
 q=A.aU(""+m,B.R8,h)
 p=g[r]
 o=p.a
-l=o==="\u0e04\u0e38\u0e13"
+l=o==="You"
 k=l?B.ap:B.h
 l=l?B.V:B.aq
-s.push(new A.cl(B.mY,A.eP(A.c([new A.ct(28,h,q,h),new A.m_(1,B.dW,A.aU(o,new A.l(!0,k,h,h,h,h,16,l,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h),h),h),A.aU(""+p.b,B.R7,h)],e),B.Y,B.ae,B.a_),h))}if(i.w){if(i.gre()===1)q="\u0e04\u0e38\u0e13\u0e04\u0e37\u0e2d\u0e41\u0e0a\u0e21\u0e1b\u0e4c "+(i.ghF().c===B.aV?"Class C":"Class B")+"!"
-else q="\u0e08\u0e1a\u0e2d\u0e31\u0e19\u0e14\u0e31\u0e1a "+i.gre()
+s.push(new A.cl(B.mY,A.eP(A.c([new A.ct(28,h,q,h),new A.m_(1,B.dW,A.aU(o,new A.l(!0,k,h,h,h,h,16,l,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h),h),h),A.aU(""+p.b,B.R7,h)],e),B.Y,B.ae,B.a_),h))}if(i.w){if(i.gre()===1)q="You are the "+(i.ghF().c===B.aV?"Class C":"Class B")+" Champion!"
+else q="Finished P"+i.gre()
 q=A.c([B.c8,A.aU(q,B.Pv,h)],e)
-if(i.ghF().c===B.aV&&i.gre()<=2)q.push(B.SR)
+if(i.ghF().c===B.aV&&i.gre()<=2)q.push(B.SC)
 B.c.K(s,q)}j=A.di(h,A.dh(s,B.ak,B.a_),h,new A.ci(B.c_,h,h,f,h,h,B.an),h,B.n0,B.iW,h)
 f=A.c([new A.mG($.c7().a,h)],e)
 return new A.kF("CHAMPIONSHIP",A.EF(new A.a7l(n,j)),f,!0,h)}}
@@ -39665,11 +39665,11 @@ A.a7o.prototype={
 $2(a,b){return B.j.b0(b.b,a.b)},
 $S:413}
 A.a7n.prototype={
-$1(a){return a.a==="\u0e04\u0e38\u0e13"},
+$1(a){return a.a==="You"},
 $S:415}
 A.a7i.prototype={
 $1(a){var s=this.b
-return new A.n3(s,this.c,"\u0e04\u0e30\u0e41\u0e19\u0e19\u0e41\u0e0a\u0e21\u0e1b\u0e4c +"+B.nr[B.j.bo(s.c-1,0,3)]+" (\u0e23\u0e27\u0e21 "+A.o(this.a.f.i(0,"\u0e04\u0e38\u0e13"))+")",null)},
+return new A.n3(s,this.c,"Championship points +"+B.nq[B.j.bo(s.c-1,0,3)]+" (total "+A.o(this.a.f.i(0,"You"))+")",null)},
 $S:124}
 A.a7j.prototype={
 $0(){},
@@ -39697,18 +39697,18 @@ k=l?B.ap:B.h
 l=l?B.V:B.aq
 m=A.aU(p.a+m,new A.l(!0,k,h,h,h,h,16,l,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h,h),h)
 l=p.e
-b.push(new A.cl(B.mY,A.eP(A.c([new A.ct(30,h,o,h),n,B.yr,new A.m_(1,B.dW,m,h),A.aU(l==null?"\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e40\u0e02\u0e49\u0e32\u0e40\u0e2a\u0e49\u0e19":A.aip(l),B.Ru,h)],c),B.Y,B.ae,B.a_),h))}j=A.di(h,A.dh(b,B.ak,B.a_),h,new A.ci(B.c_,h,h,e,h,h,B.an),h,h,B.iW,h)
-e=A.c([A.aU("\u0e2d\u0e31\u0e19\u0e14\u0e31\u0e1a "+d.c,B.OQ,h),A.aU("Drift Score: "+d.d,B.QQ,h),A.aU("\u0e23\u0e2d\u0e1a\u0e17\u0e35\u0e48\u0e14\u0e35\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14: "+A.aip(d.e),B.cJ,h)],c)
+b.push(new A.cl(B.mY,A.eP(A.c([new A.ct(30,h,o,h),n,B.yr,new A.m_(1,B.dW,m,h),A.aU(l==null?"DNF":A.aip(l),B.Ru,h)],c),B.Y,B.ae,B.a_),h))}j=A.di(h,A.dh(b,B.ak,B.a_),h,new A.ci(B.c_,h,h,e,h,h,B.an),h,h,B.iW,h)
+e=A.c([A.aU("Position "+d.c,B.OQ,h),A.aU("Drift Score: "+d.d,B.QQ,h),A.aU("Best lap: "+A.aip(d.e),B.cJ,h)],c)
 d=this.e
 if(d!=null)B.c.K(e,A.c([B.hI,A.aU(d,B.PS,h)],c))
 e.push(B.hG)
 for(d=g.length,q=0;q<g.length;g.length===d||(0,A.r)(g),++q){i=g[q]
 e.push(A.aU(i.a+": +$"+i.b,B.yS,h))}e.push(B.Dw)
-e.push(A.aU("\u0e23\u0e27\u0e21 +$"+f,B.RF,h))
-e.push(A.aU("\u0e40\u0e07\u0e34\u0e19\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14 $"+$.c7().a,B.cJ,h))
+e.push(A.aU("Total +$"+f,B.RF,h))
+e.push(A.aU("Money: $"+$.c7().a,B.cJ,h))
 e.push(B.ys)
-e.push(new A.fs("\u0e15\u0e48\u0e2d\u0e44\u0e1b",h,new A.a1g(a),B.ap,B.En,h))
-return new A.kF("\u0e2a\u0e23\u0e38\u0e1b\u0e1c\u0e25\u0e01\u0e32\u0e23\u0e41\u0e02\u0e48\u0e07",A.EF(new A.a1h(A.dh(e,B.ak,B.a_),j)),B.nB,!1,h)}}
+e.push(new A.fs("Continue",h,new A.a1g(a),B.ap,B.En,h))
+return new A.kF("RACE RESULTS",A.EF(new A.a1h(A.dh(e,B.ak,B.a_),j)),B.nB,!1,h)}}
 A.a1f.prototype={
 $2(a,b){return a+b.b},
 $S:422}
@@ -39725,7 +39725,7 @@ A.Kr.prototype={
 gaf6(){var s=this.d
 return s===$?this.d=$.c7().c:s},
 N(a4){var s,r,q,p,o,n,m,l,k,j,i,h,g=this,f=null,e=$.c7(),d=A.rn(g.gaf6()),c=d.a,b=e.b.m(0,c),a=e.vT(d),a0=e.Dc(c),a1=A.aii(d,a0),a2=t.p,a3=A.c([],a2)
-for(s=0;s<3;++s){r=B.nq[s]
+for(s=0;s<3;++s){r=B.nt[s]
 q=r.a
 p=g.d
 o=q===(p===$?g.d=$.c7().c:p)?B.BB:B.c_
@@ -39733,25 +39733,25 @@ n=new A.aw(12,12)
 m=new A.aw(12,12)
 l=A.aU(r.b,B.yT,f)
 k=r.c===B.aV?"Class C":"Class B"
-if(e.c===q)j=" \xb7 \u0e01\u0e33\u0e25\u0e31\u0e07\u0e43\u0e0a\u0e49"
-else if(e.b.m(0,q))j=" \xb7 \u0e21\u0e35\u0e41\u0e25\u0e49\u0e27"
-else j=e.vT(r)?" \xb7 $"+r.cx:" \xb7 \u0e25\u0e47\u0e2d\u0e01"
+if(e.c===q)j=" \xb7 In use"
+else if(e.b.m(0,q))j=" \xb7 Owned"
+else j=e.vT(r)?" \xb7 $"+r.cx:" \xb7 Locked"
 q=e.c===q?B.ap:B.mH
 q=A.c([new A.Cn(r,f),B.hF,new A.m_(1,B.dW,A.dh(A.c([l,A.aU(k+j,new A.l(!0,q,f,f,f,f,13,f,f,f,f,f,f,f,f,f,f,f,f,f,f,f,f,f,f,f),f)],a2),B.ak,B.a_),f)],a2)
 if(!e.vT(r))q.push(B.EG)
 B.c.K(a3,A.c([new A.p3(A.En(!1,new A.ch(m,m,m,m),!0,new A.cl(B.iV,A.eP(q,B.Y,B.ae,B.a_),f),f,!0,f,f,f,f,f,f,f,f,new A.a8W(g,r),f,f,f,f),B.cA,0,o,f,f,f,f,!0,B.a5,B.R,new A.ch(n,n,n,n),f),B.c9],a2))}i=A.v1(a3,B.mZ)
-a3=A.c([A.aU(d.b,B.Sg,f),A.aU(d.dx,B.cJ,f),B.c9,new A.kP("\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27",(a1.b-280)/260,B.ap,f),new A.kP("\u0e01\u0e32\u0e23\u0e40\u0e25\u0e35\u0e49\u0e22\u0e27",(a1.d-1.8)/1.8,B.ap,f),new A.kP("\u0e14\u0e23\u0e34\u0e1f\u0e15\u0e4c",(2-a1.f)/1.4*0.5+a1.r/2.6*0.5,B.ap,f),new A.kP("Nitro",a1.w/5,B.dM,f),new A.kP("\u0e04\u0e27\u0e32\u0e21\u0e17\u0e19\u0e17\u0e32\u0e19",a1.z,B.cj,f),B.c8],a2)
-if(!b){c=a?"\u0e0b\u0e37\u0e49\u0e2d $"+d.cx:"\u0e25\u0e47\u0e2d\u0e01"
-if(a)q=e.a>=d.cx?f:"\u0e40\u0e07\u0e34\u0e19\u0e44\u0e21\u0e48\u0e1e\u0e2d"
-else q="\u0e15\u0e49\u0e2d\u0e07\u0e08\u0e1a\u0e2d\u0e31\u0e19\u0e14\u0e31\u0e1a 1\u20132 \u0e43\u0e19 Championship Class C"
+a3=A.c([A.aU(d.b,B.Sg,f),A.aU(d.dx,B.cJ,f),B.c9,new A.kP("Speed",(a1.b-280)/260,B.ap,f),new A.kP("Handling",(a1.d-1.6)/1.5,B.ap,f),new A.kP("Drift",(2-a1.f)/1.4*0.5+a1.r/2.6*0.5,B.ap,f),new A.kP("Nitro",a1.w/5,B.dM,f),new A.kP("Durability",a1.z,B.cj,f),B.c8],a2)
+if(!b){c=a?"Buy $"+d.cx:"Locked"
+if(a)q=e.a>=d.cx?f:"Not enough money"
+else q="Finish top 2 in the Class C Championship"
 o=a?B.Ey:B.ne
-a3.push(new A.fs(c,q,a&&e.a>=d.cx?new A.a8X(g,e,d):f,B.ap,o,f))}else if(e.c!==c)a3.push(new A.fs("\u0e43\u0e0a\u0e49\u0e23\u0e16\u0e04\u0e31\u0e19\u0e19\u0e35\u0e49",f,new A.a8Y(g,e,d),B.ap,B.Eo,f))
-else a3.push(B.SN)
-if(b){c=A.c([B.ys,A.aU("\u0e2d\u0e31\u0e1b\u0e40\u0e01\u0e23\u0e14 (\u0e2a\u0e39\u0e07\u0e2a\u0e38\u0e14 "+d.cy+" \u0e23\u0e30\u0e14\u0e31\u0e1a\u0e15\u0e48\u0e2d\u0e2d\u0e22\u0e48\u0e32\u0e07)",B.yT,f),B.hI],a2)
+a3.push(new A.fs(c,q,a&&e.a>=d.cx?new A.a8X(g,e,d):f,B.ap,o,f))}else if(e.c!==c)a3.push(new A.fs("Use this car",f,new A.a8Y(g,e,d),B.ap,B.Eo,f))
+else a3.push(B.SF)
+if(b){c=A.c([B.ys,A.aU("Upgrades (max "+d.cy+" levels each)",B.yT,f),B.hI],a2)
 for(s=0;s<5;++s)c.push(g.a6j(d,B.nD[s],a0))
 B.c.K(a3,c)}h=A.v1(a3,B.n0)
 c=A.c([new A.mG(e.a,f)],a2)
-return new A.kF("\u0e42\u0e23\u0e07\u0e23\u0e16",A.eP(A.c([A.i6(i,f,260),A.fY(h,1)],a2),B.ak,B.ae,B.a_),c,!0,f)},
+return new A.kF("GARAGE",A.eP(A.c([A.i6(i,f,260),A.fY(h,1)],a2),B.ak,B.ae,B.a_),c,!0,f)},
 a6j(a,b,c){var s,r,q,p,o,n,m,l,k=null,j=$.c7(),i=c.i(0,b)
 if(i==null)i=0
 s=a.cy
@@ -39826,13 +39826,13 @@ r.e=s
 q=s}q.l()
 r.Wn()},
 N(a){var s,r,q=this,p=null,o=$.c7(),n=A.i6(A.EF(new A.acs(q)),40,p),m=q.r
-if(m.e===0)m="\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a\u0e04\u0e48\u0e32\u0e08\u0e32\u0e01\u0e40\u0e0b\u0e19\u0e40\u0e0b\u0e2d\u0e23\u0e4c (\u0e1a\u0e19\u0e04\u0e2d\u0e21\u0e1e\u0e34\u0e27\u0e40\u0e15\u0e2d\u0e23\u0e4c\u0e43\u0e2b\u0e49\u0e43\u0e0a\u0e49\u0e1b\u0e38\u0e48\u0e21\u0e25\u0e39\u0e01\u0e28\u0e23)"
+if(m.e===0)m="No sensor data yet (on a computer, use the arrow keys)"
 else{s=q.w
-r=s>=0?"\u0e02\u0e27\u0e32":"\u0e0b\u0e49\u0e32\u0e22"
-m="\u0e40\u0e25\u0e35\u0e49\u0e22\u0e27: "+r+" "+B.d.aa(Math.abs(s)*100)+"%  \xb7  x="+B.d.S(m.a,1)+" y="+B.d.S(q.r.b,1)+" z="+B.d.S(q.r.c,1)+" \u0e2b\u0e21\u0e38\u0e19\u0e08\u0e2d="+B.d.aa(q.r.d)+"\xb0"}m=A.aU(m,B.kR,p)
+r=s>=0?"right":"left"
+m="Steer: "+r+" "+B.d.aa(Math.abs(s)*100)+"%  \xb7  x="+B.d.S(m.a,1)+" y="+B.d.S(q.r.b,1)+" z="+B.d.S(q.r.c,1)+" rotation="+B.d.aa(q.r.d)+"\xb0"}m=A.aU(m,B.kR,p)
 s=o.r
-r=A.aU("\u0e04\u0e27\u0e32\u0e21\u0e44\u0e27\u0e01\u0e32\u0e23\u0e40\u0e2d\u0e35\u0e22\u0e07: "+B.d.S(o.w,1)+"x",B.yO,p)
-return new A.kF("\u0e15\u0e31\u0e49\u0e07\u0e04\u0e48\u0e32",A.v1(A.c([B.SI,B.c8,n,B.hH,m,B.hG,new A.HK(s,new A.act(o),B.SA,B.SH,p),A.ald(!1,p,p,p,!0,p,p,p,!0,p,p,p,p,p,p,p,!1,p,p,p,p,new A.x9(o.w,new A.acu(o),0.6,1.8,12,p),p,r,p,p),B.c9,B.SC,B.kK,new A.jT(B.lm,p,p,A.alz(B.SP,new A.acv(q,a)),p)],t.p),B.iX),B.nB,!0,p)}}
+r=A.aU("Tilt sensitivity: "+B.d.S(o.w,1)+"x",B.yO,p)
+return new A.kF("SETTINGS",A.v1(A.c([B.SA,B.c8,n,B.hH,m,B.hG,new A.HK(s,new A.act(o),B.SQ,B.SK,p),A.ald(!1,p,p,p,!0,p,p,p,!0,p,p,p,p,p,p,p,!1,p,p,p,p,new A.x9(o.w,new A.acu(o),0.6,1.8,12,p),p,r,p,p),B.c9,B.Sy,B.kK,new A.jT(B.lm,p,p,A.alz(B.SJ,new A.acv(q,a)),p)],t.p),B.iX),B.nB,!0,p)}}
 A.acn.prototype={
 $0(){},
 $S:0}
@@ -39868,7 +39868,7 @@ return A.U($async$$0,r)},
 $S:23}
 A.acq.prototype={
 $1(a){var s=null
-return A.ajr(A.c([new A.HR(new A.aco(a),s,s,s,s,s,s,!1,s,!0,s,B.SM,s),A.U5(B.SE,new A.acp(a),s)],t.p),s,B.SL,B.SQ)},
+return A.ajr(A.c([new A.HR(new A.aco(a),s,s,s,s,s,s,!1,s,!0,s,B.SE,s),A.U5(B.SO,new A.acp(a),s)],t.p),s,B.SD,B.SM)},
 $S:120}
 A.aco.prototype={
 $0(){A.dT(this.a,!1).rf(!1)
@@ -76248,15 +76248,15 @@ B.Be=new A.OM()
 B.Vi=new A.Rh(0,"pixel")
 B.aV=new A.Cm(0,"c")
 B.io=new A.Cm(1,"b")
-B.C2=new A.j(1,0.7529411764705882,0.2235294117647059,0.16862745098039217,B.f)
-B.ms=new A.j(1,0.10588235294117647,0.10588235294117647,0.10588235294117647,B.f)
-B.dI=new A.fS("apex","Apex GT",B.io,B.C2,B.ms,48,24,445,275,3,9,1,1.3,3,1.15,1.4,0.45,1.1,3500,5,!1,"\u0e23\u0e16\u0e41\u0e02\u0e48\u0e07\u0e23\u0e30\u0e14\u0e31\u0e1a\u0e42\u0e25\u0e01 \u0e40\u0e23\u0e47\u0e27\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14 \u0e15\u0e49\u0e2d\u0e07\u0e08\u0e1a\u0e2d\u0e31\u0e19\u0e14\u0e31\u0e1a 1\u20132 \u0e43\u0e19 Championship Class C")
 B.Ch=new A.j(1,0.8784313725490196,0.47843137254901963,0.12156862745098039,B.f)
 B.CJ=new A.j(1,0.16862745098039217,0.16862745098039217,0.16862745098039217,B.f)
-B.m5=new A.fS("truck","Hauler T1",B.aV,B.Ch,B.CJ,60,30,340,175,2.3,7,1.7,0.8,2,0.85,1.32,0.85,2,0,3,!0,"\u0e23\u0e16\u0e1a\u0e23\u0e23\u0e17\u0e38\u0e01\u0e04\u0e39\u0e48\u0e43\u0e08 \u0e2b\u0e19\u0e31\u0e01 \u0e40\u0e25\u0e35\u0e49\u0e22\u0e27\u0e22\u0e32\u0e01 \u0e41\u0e15\u0e48\u0e17\u0e19\u0e15\u0e48\u0e2d\u0e01\u0e32\u0e23\u0e0a\u0e19")
+B.m5=new A.fS("truck","Hauler T1",B.aV,B.Ch,B.CJ,60,30,340,175,2.05,7,1.7,0.8,2,0.85,1.32,0.85,2,0,3,!0,"Your trusty truck. Heavy and slow to turn, but shrugs off crashes.")
+B.C2=new A.j(1,0.7529411764705882,0.2235294117647059,0.16862745098039217,B.f)
+B.ms=new A.j(1,0.10588235294117647,0.10588235294117647,0.10588235294117647,B.f)
+B.dI=new A.fS("apex","Apex GT",B.io,B.C2,B.ms,48,24,445,275,2.65,9,1,1.3,3,1.15,1.4,0.45,1.1,3500,5,!1,"World-class racer, the fastest car. Unlocks with a top-2 finish in the Class C Championship.")
 B.C_=new A.j(1,0.1803921568627451,0.5254901960784314,0.8705882352941177,B.f)
 B.mB=new A.j(1,0.9607843137254902,0.9607843137254902,0.9607843137254902,B.f)
-B.fb=new A.fS("comet","Street Comet",B.aV,B.C_,B.mB,46,24,385,225,2.8,8,1.15,1.1,2.5,1,1.36,0.5,1,1200,4,!1,"\u0e23\u0e16\u0e2a\u0e1b\u0e2d\u0e23\u0e4c\u0e15\u0e40\u0e1a\u0e32 \u0e40\u0e25\u0e35\u0e49\u0e22\u0e27\u0e44\u0e27 \u0e14\u0e23\u0e34\u0e1f\u0e15\u0e4c\u0e07\u0e48\u0e32\u0e22")
+B.fb=new A.fS("comet","Street Comet",B.aV,B.C_,B.mB,46,24,385,225,2.45,8,1.15,1.1,2.5,1,1.36,0.5,1,1200,4,!1,"Light sports car. Quick to turn, easy to drift.")
 B.Bi=new A.t4(null,null,null,null,null,null,null)
 B.Bj=new A.t5(null)
 B.Bk=new A.t6(null,null,null,null,null,null)
@@ -76745,8 +76745,7 @@ B.TR=new A.kW(0,"auto")
 B.TS=new A.kW(1,"contain")
 B.za=new A.kW(2,"cover")
 B.F8=s([B.TR,B.TS,B.za],A.a9("w<kW>"))
-B.nq=s([B.m5,B.fb,B.dI],A.a9("w<fS>"))
-B.nr=s([10,6,3,1],t.t)
+B.nq=s([10,6,3,1],t.t)
 B.Fa=s([1500,800,400,0],t.t)
 B.Gp=s([1373.2198709594231,-1100.4251190754821,-7.278681089101213],t.n)
 B.Gb=s([-271.815969077903,559.6580465940733,-32.46047482791194],t.n)
@@ -76759,8 +76758,8 @@ B.Gc=s([0.41233895,0.35762064,0.18051042],t.n)
 B.G0=s([0.2126,0.7152,0.0722],t.n)
 B.GZ=s([0.01932141,0.11916382,0.95034478],t.n)
 B.FJ=s([B.Gc,B.G0,B.GZ],t.zg)
-B.ns=s([0,4,12,1,5,13,3,7,15],t.t)
-B.nt=s([600,350,200,100],t.t)
+B.nr=s([0,4,12,1,5,13,3,7,15],t.t)
+B.ns=s([600,350,200,100],t.t)
 B.bO=new A.jo(0,"left")
 B.dn=new A.jo(1,"right")
 B.cI=new A.jo(2,"center")
@@ -76768,6 +76767,7 @@ B.eI=new A.jo(3,"justify")
 B.b_=new A.jo(4,"start")
 B.hK=new A.jo(5,"end")
 B.FS=s([B.bO,B.dn,B.cI,B.eI,B.b_,B.hK],A.a9("w<jo>"))
+B.nt=s([B.m5,B.fb,B.dI],A.a9("w<fS>"))
 B.FU=s(["Arial"],t.s)
 B.FV=s([B.i6,B.i7],A.a9("w<rN>"))
 B.FW=s(["-apple-system","BlinkMacSystemFont"],t.s)
@@ -76814,77 +76814,6 @@ B.Gl=s([B.cc,B.bh,B.cd,B.du],A.a9("w<hs>"))
 B.l=new A.i(0,0)
 B.MZ=new A.jf(B.k,B.l,4)
 B.ar=s([B.MZ],t.kO)
-B.yw=new A.HI(0,"dry")
-B.K1=new A.i(950,362)
-B.Js=new A.i(1400,330)
-B.Jz=new A.i(2200,450)
-B.JH=new A.i(2900,400)
-B.JL=new A.i(3350,750)
-B.JI=new A.i(3250,1400)
-B.JG=new A.i(2750,1700)
-B.JA=new A.i(2250,1500)
-B.Jv=new A.i(1750,1750)
-B.Jp=new A.i(1250,2100)
-B.JW=new A.i(600,2000)
-B.JC=new A.i(250,1350)
-B.JU=new A.i(500,400)
-B.H_=s([B.K1,B.Js,B.Jz,B.JH,B.JL,B.JI,B.JG,B.JA,B.Jv,B.Jp,B.JW,B.JC,B.JU],t.yv)
-B.C7=new A.j(1,0.3686274509803922,0.4196078431372549,0.45098039215686275,B.f)
-B.Cy=new A.j(1,0.3215686274509804,0.3764705882352941,0.41568627450980394,B.f)
-B.Ce=new A.j(1,0.20392156862745098,0.2196078431372549,0.23921568627450981,B.f)
-B.Ck=new A.j(1,0.9098039215686274,0.9098039215686274,0.9098039215686274,B.f)
-B.Bz=new A.j(1,0.8431372549019608,0.14901960784313725,0.1803921568627451,B.f)
-B.md=new A.j(1,0.9490196078431372,0.9490196078431372,0.9490196078431372,B.f)
-B.BZ=new A.j(1,0.9490196078431372,0.7176470588235294,0.0196078431372549,B.f)
-B.Lo=new A.vX(0,"container")
-B.T2=new A.xM(B.C7,B.Cy,B.Ce,B.Ck,B.Bz,B.md,B.BZ,B.Lo)
-B.T_=new A.id("harbor","Harbor Yard Circuit","\u0e17\u0e48\u0e32\u0e40\u0e23\u0e37\u0e2d",B.yw,"\u0e07\u0e48\u0e32\u0e22","\u0e42\u0e04\u0e49\u0e07\u0e01\u0e27\u0e49\u0e32\u0e07 \u0e17\u0e32\u0e07\u0e15\u0e23\u0e07\u0e2a\u0e31\u0e49\u0e19 \u0e40\u0e2b\u0e21\u0e32\u0e30\u0e01\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e40\u0e23\u0e35\u0e22\u0e19\u0e23\u0e39\u0e49",90,B.H_,B.T2)
-B.Jr=new A.i(1350,450)
-B.Jx=new A.i(2000,450)
-B.JK=new A.i(3300,450)
-B.JP=new A.i(3750,620)
-B.JQ=new A.i(3820,960)
-B.JN=new A.i(3480,1180)
-B.JE=new A.i(2700,1100)
-B.Jy=new A.i(2150,1420)
-B.Jt=new A.i(1550,1250)
-B.K0=new A.i(950,1480)
-B.JS=new A.i(430,1330)
-B.JF=new A.i(270,850)
-B.JZ=new A.i(700,450)
-B.G_=s([B.Jr,B.Jx,B.JK,B.JP,B.JQ,B.JN,B.JE,B.Jy,B.Jt,B.K0,B.JS,B.JF,B.JZ],t.yv)
-B.BH=new A.j(1,0.8509803921568627,0.7647058823529411,0.5607843137254902,B.f)
-B.BU=new A.j(1,0.803921568627451,0.7098039215686275,0.49411764705882355,B.f)
-B.CR=new A.j(1,0.22745098039215686,0.23921568627450981,0.25882352941176473,B.f)
-B.CO=new A.j(1,0.12156862745098039,0.43529411764705883,0.8196078431372549,B.f)
-B.By=new A.j(1,0.9294117647058824,0.9294117647058824,0.9294117647058824,B.f)
-B.Lp=new A.vX(1,"palm")
-B.T0=new A.xM(B.BH,B.BU,B.CR,B.mB,B.CO,B.md,B.By,B.Lp)
-B.SZ=new A.id("coastal","Coastal Highway","\u0e23\u0e34\u0e21\u0e17\u0e30\u0e40\u0e25",B.yw,"\u0e07\u0e48\u0e32\u0e22\u2013\u0e01\u0e25\u0e32\u0e07","\u0e17\u0e32\u0e07\u0e15\u0e23\u0e07\u0e22\u0e32\u0e27\u0e43\u0e2b\u0e49\u0e43\u0e0a\u0e49 Nitro \u0e41\u0e25\u0e30\u0e42\u0e04\u0e49\u0e07\u0e2b\u0e31\u0e01\u0e28\u0e2d\u0e01",85,B.G_,B.T0)
-B.yx=new A.HI(1,"sand")
-B.Jq=new A.i(1300,505)
-B.Jw=new A.i(2000,420)
-B.JM=new A.i(3400,600)
-B.JO=new A.i(3720,1300)
-B.JJ=new A.i(3300,2000)
-B.JB=new A.i(2250,2200)
-B.Ju=new A.i(1650,1720)
-B.Jn=new A.i(1050,2200)
-B.JR=new A.i(420,1920)
-B.JD=new A.i(260,1200)
-B.JX=new A.i(600,600)
-B.GV=s([B.Jq,B.Jw,B.JM,B.JO,B.JJ,B.JB,B.Ju,B.Jn,B.JR,B.JD,B.JX],t.yv)
-B.CA=new A.j(1,0.8862745098039215,0.7137254901960784,0.43137254901960786,B.f)
-B.Cb=new A.j(1,0.8392156862745098,0.6509803921568628,0.3607843137254902,B.f)
-B.BE=new A.j(1,0.7254901960784313,0.5568627450980392,0.3333333333333333,B.f)
-B.Cd=new A.j(1,0.9686274509803922,0.8941176470588236,0.7529411764705882,B.f)
-B.CH=new A.j(1,0.7529411764705882,0.28627450980392155,0.16862745098039217,B.f)
-B.C5=new A.j(1,0.9529411764705882,0.8862745098039215,0.7647058823529411,B.f)
-B.Ct=new A.j(1,0.5411764705882353,0.35294117647058826,0.16862745098039217,B.f)
-B.Lq=new A.vX(2,"dune")
-B.T1=new A.xM(B.CA,B.Cb,B.BE,B.Cd,B.CH,B.C5,B.Ct,B.Lq)
-B.SY=new A.id("desert","Desert Dunes","\u0e17\u0e30\u0e40\u0e25\u0e17\u0e23\u0e32\u0e22",B.yx,"\u0e01\u0e25\u0e32\u0e07","\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e23\u0e32\u0e22\u0e40\u0e01\u0e32\u0e30\u0e16\u0e19\u0e19\u0e15\u0e48\u0e33 \u0e14\u0e23\u0e34\u0e1f\u0e15\u0e4c\u0e07\u0e48\u0e32\u0e22\u0e02\u0e36\u0e49\u0e19",95,B.GV,B.T1)
-B.cr=s([B.T_,B.SZ,B.SY],A.a9("w<id>"))
 B.ca=new A.ep(1,"fuchsia")
 B.Gn=s([B.aZ,B.ca,B.aD,B.bL,B.bM,B.bN],A.a9("w<ep>"))
 B.ze=new A.qu(0,"topLeft")
@@ -76930,6 +76859,77 @@ B.l1=new A.cT(3,"driftTuning")
 B.l2=new A.cT(4,"body")
 B.nD=s([B.kZ,B.l_,B.l0,B.l1,B.l2],A.a9("w<cT>"))
 B.e0=s([B.ce,B.bW,B.eT,B.eU,B.i5],t.QP)
+B.yw=new A.HI(0,"dry")
+B.K1=new A.i(950,362)
+B.Js=new A.i(1400,330)
+B.Jz=new A.i(2200,450)
+B.JH=new A.i(2900,400)
+B.JL=new A.i(3350,750)
+B.JI=new A.i(3250,1400)
+B.JG=new A.i(2750,1700)
+B.JA=new A.i(2250,1500)
+B.Jv=new A.i(1750,1750)
+B.Jp=new A.i(1250,2100)
+B.JW=new A.i(600,2000)
+B.JC=new A.i(250,1350)
+B.JU=new A.i(500,400)
+B.H_=s([B.K1,B.Js,B.Jz,B.JH,B.JL,B.JI,B.JG,B.JA,B.Jv,B.Jp,B.JW,B.JC,B.JU],t.yv)
+B.C7=new A.j(1,0.3686274509803922,0.4196078431372549,0.45098039215686275,B.f)
+B.Cy=new A.j(1,0.3215686274509804,0.3764705882352941,0.41568627450980394,B.f)
+B.Ce=new A.j(1,0.20392156862745098,0.2196078431372549,0.23921568627450981,B.f)
+B.Ck=new A.j(1,0.9098039215686274,0.9098039215686274,0.9098039215686274,B.f)
+B.Bz=new A.j(1,0.8431372549019608,0.14901960784313725,0.1803921568627451,B.f)
+B.md=new A.j(1,0.9490196078431372,0.9490196078431372,0.9490196078431372,B.f)
+B.BZ=new A.j(1,0.9490196078431372,0.7176470588235294,0.0196078431372549,B.f)
+B.Lo=new A.vX(0,"container")
+B.T2=new A.xM(B.C7,B.Cy,B.Ce,B.Ck,B.Bz,B.md,B.BZ,B.Lo)
+B.T_=new A.id("harbor","Harbor Yard Circuit","Harbor",B.yw,"Easy","Wide corners, short straights. Good for learning.",90,B.H_,B.T2)
+B.Jr=new A.i(1350,450)
+B.Jx=new A.i(2000,450)
+B.JK=new A.i(3300,450)
+B.JP=new A.i(3750,620)
+B.JQ=new A.i(3820,960)
+B.JN=new A.i(3480,1180)
+B.JE=new A.i(2700,1100)
+B.Jy=new A.i(2150,1420)
+B.Jt=new A.i(1550,1250)
+B.K0=new A.i(950,1480)
+B.JS=new A.i(430,1330)
+B.JF=new A.i(270,850)
+B.JZ=new A.i(700,450)
+B.G_=s([B.Jr,B.Jx,B.JK,B.JP,B.JQ,B.JN,B.JE,B.Jy,B.Jt,B.K0,B.JS,B.JF,B.JZ],t.yv)
+B.BH=new A.j(1,0.8509803921568627,0.7647058823529411,0.5607843137254902,B.f)
+B.BU=new A.j(1,0.803921568627451,0.7098039215686275,0.49411764705882355,B.f)
+B.CR=new A.j(1,0.22745098039215686,0.23921568627450981,0.25882352941176473,B.f)
+B.CO=new A.j(1,0.12156862745098039,0.43529411764705883,0.8196078431372549,B.f)
+B.By=new A.j(1,0.9294117647058824,0.9294117647058824,0.9294117647058824,B.f)
+B.Lp=new A.vX(1,"palm")
+B.T0=new A.xM(B.BH,B.BU,B.CR,B.mB,B.CO,B.md,B.By,B.Lp)
+B.SY=new A.id("coastal","Coastal Highway","Seaside",B.yw,"Easy\u2013Medium","Long straights for Nitro, plus hairpins.",85,B.G_,B.T0)
+B.yx=new A.HI(1,"sand")
+B.Jq=new A.i(1300,505)
+B.Jw=new A.i(2000,420)
+B.JM=new A.i(3400,600)
+B.JO=new A.i(3720,1300)
+B.JJ=new A.i(3300,2000)
+B.JB=new A.i(2250,2200)
+B.Ju=new A.i(1650,1720)
+B.Jn=new A.i(1050,2200)
+B.JR=new A.i(420,1920)
+B.JD=new A.i(260,1200)
+B.JX=new A.i(600,600)
+B.GV=s([B.Jq,B.Jw,B.JM,B.JO,B.JJ,B.JB,B.Ju,B.Jn,B.JR,B.JD,B.JX],t.yv)
+B.CA=new A.j(1,0.8862745098039215,0.7137254901960784,0.43137254901960786,B.f)
+B.Cb=new A.j(1,0.8392156862745098,0.6509803921568628,0.3607843137254902,B.f)
+B.BE=new A.j(1,0.7254901960784313,0.5568627450980392,0.3333333333333333,B.f)
+B.Cd=new A.j(1,0.9686274509803922,0.8941176470588236,0.7529411764705882,B.f)
+B.CH=new A.j(1,0.7529411764705882,0.28627450980392155,0.16862745098039217,B.f)
+B.C5=new A.j(1,0.9529411764705882,0.8862745098039215,0.7647058823529411,B.f)
+B.Ct=new A.j(1,0.5411764705882353,0.35294117647058826,0.16862745098039217,B.f)
+B.Lq=new A.vX(2,"dune")
+B.T1=new A.xM(B.CA,B.Cb,B.BE,B.Cd,B.CH,B.C5,B.Ct,B.Lq)
+B.SZ=new A.id("desert","Desert Dunes","Desert",B.yx,"Medium","Low-grip sand makes drifting easier.",95,B.GV,B.T1)
+B.cr=s([B.T_,B.SY,B.SZ],A.a9("w<id>"))
 B.FN=s([0.001200833568784504,0.002389694492170889,0.0002795742885861124],t.n)
 B.Gu=s([0.0005891086651375999,0.0029785502573438758,0.0003270666104008398],t.n)
 B.FX=s([0.00010146692491640572,0.0005364214359186694,0.0032979401770712076],t.n)
@@ -77978,11 +77978,11 @@ B.Ks=new A.Fu(1,"end")
 B.Kt=new A.Fv(0,"nearestOverlay")
 B.Ku=new A.Fv(1,"rootOverlay")
 B.QG=new A.l(!0,null,null,null,null,null,16,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Sy=new A.cu("\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e01\u0e32\u0e23\u0e41\u0e02\u0e48\u0e07",null,B.QG,null,null)
-B.Kv=new A.cl(B.iV,B.Sy,null)
+B.SG=new A.cu("Quit race",null,B.QG,null,null)
+B.Kv=new A.cl(B.iV,B.SG,null)
 B.Rh=new A.l(!0,null,null,null,null,null,18,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Sz=new A.cu("\u0e41\u0e02\u0e48\u0e07\u0e15\u0e48\u0e2d",null,B.Rh,null,null)
-B.Kw=new A.cl(B.iV,B.Sz,null)
+B.SH=new A.cu("Resume",null,B.Rh,null,null)
+B.Kw=new A.cl(B.iV,B.SH,null)
 B.as=new A.Fz(0,"fill")
 B.aI=new A.Fz(1,"stroke")
 B.Kx=new A.kq(1/0)
@@ -78041,9 +78041,9 @@ B.LH=new A.af(B.ev,B.et)
 B.LI=new A.af(!0,!1)
 B.LJ=new A.af(!0,!0)
 B.LK=new A.af(B.yK,B.yJ)
-B.LL=new A.eg("classB","\u0e1b\u0e25\u0e14\u0e25\u0e47\u0e2d\u0e01 Class B!","\u0e1c\u0e25\u0e07\u0e32\u0e19\u0e43\u0e19 Championship Class C \u0e17\u0e33\u0e43\u0e2b\u0e49\u0e17\u0e35\u0e21\u0e23\u0e30\u0e14\u0e31\u0e1a\u0e42\u0e25\u0e01\u0e08\u0e31\u0e1a\u0e15\u0e32\u0e21\u0e2d\u0e07\u0e04\u0e38\u0e13\n\n\u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49\u0e0b\u0e37\u0e49\u0e2d Apex GT \u0e44\u0e14\u0e49\u0e41\u0e25\u0e49\u0e27 \u0e41\u0e25\u0e30\u0e43\u0e19 Class B \u0e41\u0e0a\u0e21\u0e1b\u0e4c\u0e1c\u0e39\u0e49\u0e44\u0e21\u0e48\u0e40\u0e04\u0e22\u0e1e\u0e25\u0e32\u0e14\u0e2d\u0e22\u0e48\u0e32\u0e07 Rex Vortex \u0e01\u0e33\u0e25\u0e31\u0e07\u0e23\u0e2d\u0e2d\u0e22\u0e39\u0e48")
-B.xr=new A.eg("intro","\u0e08\u0e32\u0e01\u0e04\u0e19\u0e02\u0e31\u0e1a\u0e23\u0e16\u0e1a\u0e23\u0e23\u0e17\u0e38\u0e01","\u0e04\u0e38\u0e13\u0e04\u0e37\u0e2d\u0e04\u0e19\u0e02\u0e31\u0e1a\u0e23\u0e16\u0e1a\u0e23\u0e23\u0e17\u0e38\u0e01\u0e2a\u0e48\u0e07\u0e02\u0e2d\u0e07\u0e1b\u0e23\u0e30\u0e08\u0e33\u0e17\u0e48\u0e32\u0e40\u0e23\u0e37\u0e2d \u0e17\u0e35\u0e48\u0e02\u0e36\u0e49\u0e19\u0e0a\u0e37\u0e48\u0e2d\u0e40\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e1d\u0e35\u0e21\u0e37\u0e2d\u0e14\u0e23\u0e34\u0e1f\u0e15\u0e4c\u0e40\u0e02\u0e49\u0e32\u0e42\u0e04\u0e49\u0e07\n\n\u0e27\u0e31\u0e19\u0e2b\u0e19\u0e36\u0e48\u0e07\u0e1c\u0e39\u0e49\u0e08\u0e31\u0e14\u0e01\u0e32\u0e23\u0e17\u0e35\u0e21\u0e41\u0e02\u0e48\u0e07\u0e40\u0e2b\u0e47\u0e19\u0e04\u0e38\u0e13\u0e40\u0e2b\u0e27\u0e35\u0e48\u0e22\u0e07\u0e23\u0e16\u0e1a\u0e23\u0e23\u0e17\u0e38\u0e01\u0e1c\u0e48\u0e32\u0e19\u0e25\u0e32\u0e19\u0e15\u0e39\u0e49\u0e04\u0e2d\u0e19\u0e40\u0e17\u0e19\u0e40\u0e19\u0e2d\u0e23\u0e4c \u0e41\u0e25\u0e30\u0e0a\u0e27\u0e19\u0e25\u0e07\u0e2a\u0e19\u0e32\u0e21 Class C\n\n\u0e40\u0e1b\u0e49\u0e32\u0e2b\u0e21\u0e32\u0e22: \u0e0a\u0e19\u0e30\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e2b\u0e32\u0e40\u0e07\u0e34\u0e19\u0e0b\u0e37\u0e49\u0e2d\u0e23\u0e16\u0e43\u0e2b\u0e21\u0e48 \u0e41\u0e25\u0e30\u0e44\u0e1b\u0e43\u0e2b\u0e49\u0e16\u0e36\u0e07\u0e41\u0e0a\u0e21\u0e1b\u0e4c\u0e42\u0e25\u0e01 Rex Vortex")
-B.LM=new A.eg("champion","\u0e41\u0e0a\u0e21\u0e1b\u0e4c Circuit Rush!","\u0e04\u0e38\u0e13\u0e40\u0e2d\u0e32\u0e0a\u0e19\u0e30 Rex Vortex \u0e44\u0e14\u0e49!\n\n\u0e08\u0e32\u0e01\u0e04\u0e19\u0e02\u0e31\u0e1a\u0e23\u0e16\u0e1a\u0e23\u0e23\u0e17\u0e38\u0e01\u0e2a\u0e48\u0e07\u0e02\u0e2d\u0e07 \u0e2a\u0e39\u0e48\u0e41\u0e0a\u0e21\u0e1b\u0e4c\u0e23\u0e30\u0e14\u0e31\u0e1a\u0e42\u0e25\u0e01 \u0e02\u0e2d\u0e1a\u0e04\u0e38\u0e13\u0e17\u0e35\u0e48\u0e40\u0e25\u0e48\u0e19\u0e04\u0e23\u0e31\u0e1a")
+B.LL=new A.eg("champion","Circuit Rush Champion!","You beat Rex Vortex!\n\nFrom delivery truck driver to world champion. Thanks for playing!")
+B.xr=new A.eg("intro","From Truck Driver...","You are a harbor delivery truck driver, famous for drifting through corners.\n\nOne day a team manager sees you slide your truck through the container yard and invites you to race in Class C.\n\nGoal: win races, earn money for new cars, and take on world champion Rex Vortex.")
+B.LM=new A.eg("classB","Class B Unlocked!","Your Class C Championship result has caught the eye of the world-class teams.\n\nYou can now buy the Apex GT. In Class B, the flawless champion Rex Vortex is waiting.")
 B.af=new A.z(0,0,0,0)
 B.LN=new A.z(-1/0,-1/0,1/0,1/0)
 B.kc=new A.z(-1e9,-1e9,1e9,1e9)
@@ -78595,28 +78595,19 @@ B.Rl=new A.l(!0,B.N,null,".AppleSystemUIFont",null,null,null,null,null,null,null
 B.RD=new A.l(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.i,null,null,null,"blackRedwoodCity labelMedium",null,null,null,null)
 B.P0=new A.l(!0,B.k,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.i,null,null,null,"blackRedwoodCity labelSmall",null,null,null,null)
 B.Sx=new A.e_(B.QB,B.PF,B.QC,B.R1,B.Po,B.Pw,B.PY,B.QY,B.Q7,B.Ro,B.OS,B.Pa,B.Rl,B.RD,B.P0)
-B.SA=new A.cu("\u0e2a\u0e25\u0e31\u0e1a\u0e17\u0e34\u0e28\u0e01\u0e32\u0e23\u0e40\u0e25\u0e35\u0e49\u0e22\u0e27",null,B.yO,null,null)
-B.SB=new A.cu("\u0e44\u0e1b\u0e01\u0e31\u0e19\u0e40\u0e25\u0e22",null,null,null,null)
 B.PP=new A.l(!0,B.F,null,null,null,null,null,null,null,null,null,null,1.5,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.SC=new A.cu("\u0e27\u0e34\u0e18\u0e35\u0e04\u0e27\u0e1a\u0e04\u0e38\u0e21: \u0e23\u0e16\u0e40\u0e23\u0e48\u0e07\u0e40\u0e2d\u0e07 \xb7 \u0e40\u0e2d\u0e35\u0e22\u0e07\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e25\u0e35\u0e49\u0e22\u0e27 \xb7 \u0e01\u0e14\u0e1b\u0e38\u0e48\u0e21\u0e02\u0e27\u0e32\u0e04\u0e49\u0e32\u0e07\u0e15\u0e2d\u0e19\u0e40\u0e25\u0e35\u0e49\u0e22\u0e27 = \u0e14\u0e23\u0e34\u0e1f\u0e15\u0e4c, \u0e44\u0e21\u0e48\u0e40\u0e25\u0e35\u0e49\u0e22\u0e27 = \u0e40\u0e1a\u0e23\u0e01 \xb7 \u0e1b\u0e38\u0e48\u0e21\u0e0b\u0e49\u0e32\u0e22 = Nitro\n\u0e04\u0e35\u0e22\u0e4c\u0e1a\u0e2d\u0e23\u0e4c\u0e14: \u2190 \u2192 \u0e40\u0e25\u0e35\u0e49\u0e22\u0e27, Space \u0e40\u0e1a\u0e23\u0e01/\u0e14\u0e23\u0e34\u0e1f\u0e15\u0e4c, Shift Nitro",null,B.PP,null,null)
+B.Sy=new A.cu("Controls: auto-accelerate \xb7 tilt to steer \xb7 hold the right button while turning = drift, while straight = brake \xb7 left button = Nitro\nKeyboard: \u2190 \u2192 steer, Space brake/drift, Shift Nitro",null,B.PP,null,null)
+B.Sz=new A.cu("Points: 10 / 6 / 3 / 1 by finishing position",null,B.kR,null,null)
+B.SA=new A.cu("Tilt test: hold the phone in landscape and tilt left/right like a steering wheel",null,B.yS,null,null)
 B.S4=new A.l(!0,B.by,null,null,null,null,18,B.bD,null,8,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.SD=new A.cu("PROJECT",null,B.S4,null,null)
-B.SE=new A.cu("\u0e25\u0e49\u0e32\u0e07",null,null,null,null)
-B.R6=new A.l(!0,B.by,null,null,null,null,16,B.bD,null,6,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.SF=new A.cu("PROJECT",null,B.R6,null,null)
-B.yP=new A.l(!0,B.by,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.SG=new A.cu("\u0e16\u0e37\u0e2d\u0e42\u0e17\u0e23\u0e28\u0e31\u0e1e\u0e17\u0e4c\u0e41\u0e19\u0e27\u0e19\u0e2d\u0e19 \xb7 \u0e40\u0e2d\u0e35\u0e22\u0e07\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e25\u0e35\u0e49\u0e22\u0e27",null,B.yP,null,null)
-B.SH=new A.cu("\u0e40\u0e1b\u0e34\u0e14\u0e16\u0e49\u0e32\u0e40\u0e2d\u0e35\u0e22\u0e07\u0e02\u0e27\u0e32\u0e41\u0e25\u0e49\u0e27\u0e41\u0e16\u0e1a\u0e27\u0e34\u0e48\u0e07\u0e44\u0e1b\u0e0b\u0e49\u0e32\u0e22",null,B.yP,null,null)
-B.SI=new A.cu("\u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e01\u0e32\u0e23\u0e40\u0e2d\u0e35\u0e22\u0e07: \u0e16\u0e37\u0e2d\u0e42\u0e17\u0e23\u0e28\u0e31\u0e1e\u0e17\u0e4c\u0e41\u0e19\u0e27\u0e19\u0e2d\u0e19\u0e41\u0e25\u0e49\u0e27\u0e40\u0e2d\u0e35\u0e22\u0e07\u0e0b\u0e49\u0e32\u0e22\u2013\u0e02\u0e27\u0e32\u0e40\u0e2b\u0e21\u0e37\u0e2d\u0e19\u0e1e\u0e27\u0e07\u0e21\u0e32\u0e25\u0e31\u0e22",null,B.yS,null,null)
-B.SJ=new A.cu("\u0e01\u0e23\u0e38\u0e13\u0e32\u0e2b\u0e21\u0e38\u0e19\u0e42\u0e17\u0e23\u0e28\u0e31\u0e1e\u0e17\u0e4c\u0e40\u0e1b\u0e47\u0e19\u0e41\u0e19\u0e27\u0e19\u0e2d\u0e19\n(\u0e1b\u0e34\u0e14\u0e25\u0e47\u0e2d\u0e01\u0e01\u0e32\u0e23\u0e2b\u0e21\u0e38\u0e19\u0e08\u0e2d\u0e14\u0e49\u0e27\u0e22)",null,B.yN,B.cI,null)
-B.n9=new A.DV(1,"italic")
-B.QR=new A.l(!0,B.ap,null,null,null,null,54,B.V,B.n9,null,null,null,1,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.SK=new A.cu("CIRCUIT RUSH",null,B.QR,null,null)
-B.SL=new A.cu("\u0e40\u0e07\u0e34\u0e19 \u0e23\u0e16 \u0e41\u0e25\u0e30\u0e2d\u0e31\u0e1b\u0e40\u0e01\u0e23\u0e14\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14\u0e08\u0e30\u0e2b\u0e32\u0e22\u0e44\u0e1b",null,null,null,null)
-B.SM=new A.cu("\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01",null,null,null,null)
+B.SB=new A.cu("PROJECT",null,B.S4,null,null)
+B.SC=new A.cu("Apex GT (Class B) unlocked! Buy it in the Garage.",null,B.cJ,null,null)
+B.SD=new A.cu("All money, cars and upgrades will be lost.",null,null,null,null)
+B.SE=new A.cu("Cancel",null,null,null,null)
 B.Qe=new A.l(!0,B.cj,null,null,null,null,16,B.bE,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.SN=new A.cu("\u2713 \u0e01\u0e33\u0e25\u0e31\u0e07\u0e43\u0e0a\u0e49\u0e04\u0e31\u0e19\u0e19\u0e35\u0e49",null,B.Qe,null,null)
-B.SO=new A.cu("\u0e04\u0e30\u0e41\u0e19\u0e19 10 / 6 / 3 / 1 \u0e15\u0e32\u0e21\u0e2d\u0e31\u0e19\u0e14\u0e31\u0e1a",null,B.kR,null,null)
+B.SF=new A.cu("\u2713 In use",null,B.Qe,null,null)
+B.R6=new A.l(!0,B.by,null,null,null,null,16,B.bD,null,6,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.SI=new A.cu("PROJECT",null,B.R6,null,null)
 B.BW=new A.j(1,1,0.5411764705882353,0.5019607843137255,B.f)
 B.CW=new A.j(1,1,0.3215686274509804,0.3215686274509804,B.f)
 B.Bx=new A.j(1,1,0.09019607843137255,0.26666666666666666,B.f)
@@ -78624,9 +78615,18 @@ B.CY=new A.j(1,0.8352941176470589,0,0,B.f)
 B.Iy=new A.c1([100,B.BW,200,B.CW,400,B.Bx,700,B.CY],t.pl)
 B.IM=new A.EU(B.Iy,1,1,0.3215686274509804,0.3215686274509804,B.f)
 B.P5=new A.l(!0,B.IM,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.SP=new A.cu("\u0e25\u0e49\u0e32\u0e07\u0e04\u0e27\u0e32\u0e21\u0e04\u0e37\u0e1a\u0e2b\u0e19\u0e49\u0e32\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14",null,B.P5,null,null)
-B.SQ=new A.cu("\u0e25\u0e49\u0e32\u0e07\u0e04\u0e27\u0e32\u0e21\u0e04\u0e37\u0e1a\u0e2b\u0e19\u0e49\u0e32?",null,null,null,null)
-B.SR=new A.cu("\u0e1b\u0e25\u0e14\u0e25\u0e47\u0e2d\u0e01 Apex GT (Class B) \u0e41\u0e25\u0e49\u0e27 \u0e44\u0e1b\u0e0b\u0e37\u0e49\u0e2d\u0e17\u0e35\u0e48\u0e42\u0e23\u0e07\u0e23\u0e16",null,B.cJ,null,null)
+B.SJ=new A.cu("Reset all progress",null,B.P5,null,null)
+B.yP=new A.l(!0,B.by,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.SK=new A.cu("Turn on if tilting right moves the bar left",null,B.yP,null,null)
+B.SL=new A.cu("Please rotate your phone to landscape\n(and turn off rotation lock)",null,B.yN,B.cI,null)
+B.SM=new A.cu("Reset progress?",null,null,null,null)
+B.n9=new A.DV(1,"italic")
+B.QR=new A.l(!0,B.ap,null,null,null,null,54,B.V,B.n9,null,null,null,1,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.SN=new A.cu("CIRCUIT RUSH",null,B.QR,null,null)
+B.SO=new A.cu("Reset",null,null,null,null)
+B.SP=new A.cu("Hold your phone in landscape \xb7 Tilt to steer",null,B.yP,null,null)
+B.SQ=new A.cu("Invert steering",null,B.yO,null,null)
+B.SR=new A.cu("Let's go",null,null,null,null)
 B.Qq=new A.l(!0,B.ap,null,null,null,null,44,B.V,B.n9,null,null,null,1,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.SS=new A.cu("CIRCUIT RUSH",null,B.Qq,null,null)
 B.Vp=new A.a57(0,"system")
