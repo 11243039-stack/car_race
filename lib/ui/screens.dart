@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
@@ -845,7 +846,13 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProviderStateMixin {
   final steering = TiltSteering();
-  late final ticker = createTicker(_tick)..start();
+  late final Ticker ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    ticker = createTicker(_tick)..start();
+  }
   Duration _last = Duration.zero;
   TiltReading reading = const TiltReading(0, 0, 0, 0, 0);
   double steer = 0;
@@ -911,11 +918,11 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
           ),
           const SizedBox(height: 12),
           SwitchListTile(
-            title: const Text('Steering: tilt the phone', style: TextStyle(color: Colors.white)),
-            subtitle: const Text('Off = ◀ ▶ buttons on screen (recommended)', style: TextStyle(color: Colors.white54)),
+            title: const Text('Also steer by tilting the phone', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('Adds tilt steering. The ◀ ▶ buttons always work and take priority.', style: TextStyle(color: Colors.white54)),
             value: p.tiltControl,
             onChanged: (v) {
-              p.tiltControl = v;
+              setState(() => p.tiltControl = v);
               Game.save();
             },
           ),
@@ -924,7 +931,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
             subtitle: const Text('Turn on if tilting right moves the bar left', style: TextStyle(color: Colors.white54)),
             value: p.invertSteer,
             onChanged: (v) {
-              p.invertSteer = v;
+              setState(() => p.invertSteer = v);
               Game.save();
             },
           ),
@@ -936,7 +943,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
               max: 1.8,
               divisions: 12,
               onChanged: (v) {
-                p.sensitivity = v;
+                setState(() => p.sensitivity = v);
                 Game.save();
               },
             ),

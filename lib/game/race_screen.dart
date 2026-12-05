@@ -274,8 +274,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           ),
         ),
         // Steering buttons (left thumb).
-        if (!Game.profile.tiltControl)
-          Positioned(
+        Positioned(
             left: 16,
             bottom: 16,
             child: Row(
