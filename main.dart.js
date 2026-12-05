@@ -40172,11 +40172,11 @@ if(s===90)r=f
 else r=s===-90||s===270?-f:-e
 r*=m.a
 if(c)r=-r
-q=B.d.bh((Math.abs(r)-0.8)/(7/d-0.8),0,1)
+q=B.d.bh((Math.abs(r)-0.45)/(4.2/d-0.45),0,1)
 p=J.dM(r)
-o=Math.pow(q,1.6)
+o=Math.pow(q,1.25)
 n=m.b
-return m.b=n+(p*o-n)*Math.min(1,b*8)}}
+return m.b=n+(p*o-n)*Math.min(1,b*10)}}
 A.qq.prototype={
 WT(a1,a2){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a=this,a0=A.ayf(a.a.w)
 for(s=0,r=0;q=a0.length,r<q;r=p){p=r+1
