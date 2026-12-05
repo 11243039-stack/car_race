@@ -1,0 +1,175 @@
+import 'dart:ui';
+
+/// Road surface. Lower grip makes cars slide (and drift) more easily.
+enum Surface { dry, sand, wet }
+
+extension SurfaceX on Surface {
+  double get grip => switch (this) {
+        Surface.dry => 1.0,
+        Surface.sand => 0.62,
+        Surface.wet => 0.55,
+      };
+  double get speed => switch (this) {
+        Surface.dry => 1.0,
+        Surface.sand => 0.95,
+        Surface.wet => 0.97,
+      };
+  String get label => switch (this) {
+        Surface.dry => 'แห้ง',
+        Surface.sand => 'ทราย',
+        Surface.wet => 'เปียก',
+      };
+}
+
+enum PropKind { container, palm, dune }
+
+class TrackTheme {
+  const TrackTheme({
+    required this.ground,
+    required this.groundDetail,
+    required this.road,
+    required this.roadLine,
+    required this.curbA,
+    required this.curbB,
+    required this.barrier,
+    required this.prop,
+  });
+
+  final Color ground;
+  final Color groundDetail;
+  final Color road;
+  final Color roadLine;
+  final Color curbA;
+  final Color curbB;
+  final Color barrier;
+  final PropKind prop;
+}
+
+/// A circuit is a closed loop through [points]; the race runs in point order
+/// and the start/finish line sits on the first point.
+class TrackDef {
+  const TrackDef({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.surface,
+    required this.difficulty,
+    required this.feature,
+    required this.halfWidth,
+    required this.points,
+    required this.theme,
+  });
+
+  final String id;
+  final String name;
+  final String subtitle;
+  final Surface surface;
+  final String difficulty;
+  final String feature;
+  final double halfWidth;
+  final List<Offset> points;
+  final TrackTheme theme;
+}
+
+const tracks = <TrackDef>[
+  TrackDef(
+    id: 'harbor',
+    name: 'Harbor Yard Circuit',
+    subtitle: 'ท่าเรือ',
+    surface: Surface.dry,
+    difficulty: 'ง่าย',
+    feature: 'โค้งกว้าง ทางตรงสั้น เหมาะกับการเรียนรู้',
+    halfWidth: 90,
+    points: [
+      Offset(950, 362),
+      Offset(1400, 330),
+      Offset(2200, 450),
+      Offset(2900, 400),
+      Offset(3350, 750),
+      Offset(3250, 1400),
+      Offset(2750, 1700),
+      Offset(2250, 1500),
+      Offset(1750, 1750),
+      Offset(1250, 2100),
+      Offset(600, 2000),
+      Offset(250, 1350),
+      Offset(500, 400),
+    ],
+    theme: TrackTheme(
+      ground: Color(0xFF5E6B73),
+      groundDetail: Color(0xFF52606A),
+      road: Color(0xFF34383D),
+      roadLine: Color(0xFFE8E8E8),
+      curbA: Color(0xFFD7262E),
+      curbB: Color(0xFFF2F2F2),
+      barrier: Color(0xFFF2B705),
+      prop: PropKind.container,
+    ),
+  ),
+  TrackDef(
+    id: 'coastal',
+    name: 'Coastal Highway',
+    subtitle: 'ริมทะเล',
+    surface: Surface.dry,
+    difficulty: 'ง่าย–กลาง',
+    feature: 'ทางตรงยาวให้ใช้ Nitro และโค้งหักศอก',
+    halfWidth: 85,
+    points: [
+      Offset(1350, 450),
+      Offset(2000, 450),
+      Offset(3300, 450),
+      Offset(3750, 620),
+      Offset(3820, 960),
+      Offset(3480, 1180),
+      Offset(2700, 1100),
+      Offset(2150, 1420),
+      Offset(1550, 1250),
+      Offset(950, 1480),
+      Offset(430, 1330),
+      Offset(270, 850),
+      Offset(700, 450),
+    ],
+    theme: TrackTheme(
+      ground: Color(0xFFD9C38F),
+      groundDetail: Color(0xFFCDB57E),
+      road: Color(0xFF3A3D42),
+      roadLine: Color(0xFFF5F5F5),
+      curbA: Color(0xFF1F6FD1),
+      curbB: Color(0xFFF2F2F2),
+      barrier: Color(0xFFEDEDED),
+      prop: PropKind.palm,
+    ),
+  ),
+  TrackDef(
+    id: 'desert',
+    name: 'Desert Dunes',
+    subtitle: 'ทะเลทราย',
+    surface: Surface.sand,
+    difficulty: 'กลาง',
+    feature: 'พื้นทรายเกาะถนนต่ำ ดริฟต์ง่ายขึ้น',
+    halfWidth: 95,
+    points: [
+      Offset(1300, 505),
+      Offset(2000, 420),
+      Offset(3400, 600),
+      Offset(3720, 1300),
+      Offset(3300, 2000),
+      Offset(2250, 2200),
+      Offset(1650, 1720),
+      Offset(1050, 2200),
+      Offset(420, 1920),
+      Offset(260, 1200),
+      Offset(600, 600),
+    ],
+    theme: TrackTheme(
+      ground: Color(0xFFE2B66E),
+      groundDetail: Color(0xFFD6A65C),
+      road: Color(0xFFB98E55),
+      roadLine: Color(0xFFF7E4C0),
+      curbA: Color(0xFFC0492B),
+      curbB: Color(0xFFF3E2C3),
+      barrier: Color(0xFF8A5A2B),
+      prop: PropKind.dune,
+    ),
+  ),
+];

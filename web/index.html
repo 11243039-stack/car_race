@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Circuit Rush - top-down racing">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- Opening from the iPhone Home Screen gives a full-screen game. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Circuit Rush">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Circuit Rush</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; background: #12161C; overscroll-behavior: none; touch-action: none; }
+  </style>
+</head>
+<body>
+  <script>
+    // Motion sensor bridge used by lib/platform/browser.dart.
+    window.tilt = { x: 0, y: 0, z: 0, count: 0 };
+
+    // Asks iOS Safari for motion permission. If Safari refuses because the
+    // call was not seen as a user gesture, waits for the next real tap and
+    // asks again from inside that event.
+    window.askMotionPermission = function() {
+      if (typeof DeviceMotionEvent === 'undefined' ||
+          typeof DeviceMotionEvent.requestPermission !== 'function') {
+        return Promise.resolve('not_needed');
+      }
+      return DeviceMotionEvent.requestPermission().catch(function() {
+        return new Promise(function(resolve) {
+          function onTap() {
+            document.removeEventListener('touchend', onTap, true);
+            document.removeEventListener('click', onTap, true);
+            DeviceMotionEvent.requestPermission()
+              .then(resolve)
+              .catch(function(e2) { resolve('error: ' + e2); });
+          }
+          document.addEventListener('touchend', onTap, true);
+          document.addEventListener('click', onTap, true);
+        });
+      });
+    };
+
+    // Safari has no Generic Sensor API, so read 'devicemotion' directly.
+    window.startTilt = function() {
+      if (window._tiltOn) return;
+      window._tiltOn = true;
+      window.addEventListener('devicemotion', function(e) {
+        var a = e.accelerationIncludingGravity;
+        if (!a || a.x == null) return;
+        window.tilt.x = a.x;
+        window.tilt.y = a.y;
+        window.tilt.z = a.z;
+        window.tilt.count++;
+      });
+    };
+
+    window.readTilt = function() {
+      var angle = 0;
+      if (typeof window.orientation === 'number') {
+        angle = window.orientation; // iOS: 90 = top of phone on the left
+      } else if (screen.orientation && typeof screen.orientation.angle === 'number') {
+        angle = screen.orientation.angle;
+        if (angle === 270) angle = -90;
+      }
+      var t = window.tilt;
+      return [t.x, t.y, t.z, angle, t.count];
+    };
+
+    // Remove any old service worker so updates show up straight away.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        regs.forEach(function(r) { r.unregister(); });
+      });
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

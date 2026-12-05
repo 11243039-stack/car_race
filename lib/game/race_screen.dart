@@ -1,0 +1,422 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../app_state.dart';
+import '../platform/browser.dart';
+import 'race_painter.dart';
+import 'race_setup.dart';
+import 'race_sim.dart';
+import 'steering.dart';
+
+/// The race itself. Pops with a [RaceResult] when the player finishes,
+/// or with null if they quit.
+class RaceScreen extends StatefulWidget {
+  const RaceScreen({super.key, required this.config, this.autopilot = false});
+  final RaceConfig config;
+
+  /// AI drives the player's car (demo mode via ?demo=<track>).
+  final bool autopilot;
+
+  @override
+  State<RaceScreen> createState() => _RaceScreenState();
+}
+
+class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMixin {
+  late final RaceSim sim = buildRace(widget.config)..autopilot = widget.autopilot;
+  late final ui.Picture trackPicture = buildTrackPicture(sim.track);
+  final camera = RaceCamera();
+  final frame = ValueNotifier<int>(0);
+  final tilt = TiltSteering();
+  late final Ticker ticker;
+  Duration _last = Duration.zero;
+
+  final Set<int> _brakePointers = {};
+  bool _paused = false;
+  bool _portrait = false;
+  bool _hasTilt = false;
+  double _finishDelay = 0;
+  bool _popped = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Demo only: ?skip=<seconds> fast-forwards the race (for screenshots).
+    final skip = widget.autopilot ? double.tryParse(Uri.base.queryParameters['skip'] ?? '') : null;
+    if (skip != null) {
+      for (var t = 0.0; t < skip; t += 1 / 60) {
+        sim.step(1 / 60);
+        camera.follow(sim.player, 1 / 60);
+      }
+    }
+    camera.follow(sim.player, 0, snap: skip == null);
+    ticker = createTicker(_tick)..start();
+  }
+
+  @override
+  void dispose() {
+    ticker.dispose();
+    frame.dispose();
+    trackPicture.dispose();
+    super.dispose();
+  }
+
+  void _tick(Duration elapsed) {
+    final dt = ((elapsed - _last).inMicroseconds / 1e6).clamp(0.0, 0.05);
+    _last = elapsed;
+    if (_paused || _portrait) return;
+
+    _readInput(dt);
+    sim.step(dt);
+    camera.follow(sim.player, dt);
+
+    if (sim.finished && !_popped) {
+      _finishDelay += dt;
+      if (_finishDelay > 1.8) {
+        _popped = true;
+        Navigator.of(context).pop(RaceResult.fromSim(sim));
+        return;
+      }
+    }
+    frame.value++;
+  }
+
+  void _readInput(double dt) {
+    final p = sim.player;
+    final r = Browser.readTilt();
+    _hasTilt = r.count > 0;
+    var steer = tilt.update(
+      x: r.x,
+      y: r.y,
+      z: r.z,
+      angle: r.angle,
+      invert: Game.profile.invertSteer,
+      sensitivity: Game.profile.sensitivity,
+      dt: dt,
+    );
+
+    final keys = HardwareKeyboard.instance.logicalKeysPressed;
+    final left = keys.contains(LogicalKeyboardKey.arrowLeft) || keys.contains(LogicalKeyboardKey.keyA);
+    final right = keys.contains(LogicalKeyboardKey.arrowRight) || keys.contains(LogicalKeyboardKey.keyD);
+    if (left || right) steer = (right ? 1.0 : 0.0) - (left ? 1.0 : 0.0);
+    if (!_hasTilt && !left && !right) steer = 0;
+
+    p.steer = steer;
+    p.brake = _brakePointers.isNotEmpty ||
+        keys.contains(LogicalKeyboardKey.space) ||
+        keys.contains(LogicalKeyboardKey.arrowDown) ||
+        keys.contains(LogicalKeyboardKey.keyS);
+    if (keys.contains(LogicalKeyboardKey.shiftLeft) ||
+        keys.contains(LogicalKeyboardKey.keyN) ||
+        keys.contains(LogicalKeyboardKey.arrowUp)) {
+      p.nitroRequest = true;
+    }
+  }
+
+  void _quit() {
+    if (_popped) return;
+    _popped = true;
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    _portrait = size.height > size.width;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: RacePainter(sim: sim, camera: camera, trackPicture: trackPicture, repaint: frame),
+            ),
+          ),
+          Positioned.fill(
+            child: SafeArea(
+              child: ValueListenableBuilder<int>(
+                valueListenable: frame,
+                builder: (context, _, _) => _hud(context),
+              ),
+            ),
+          ),
+          if (_portrait) const _RotateOverlay(),
+          if (_paused) _pauseOverlay(),
+        ],
+      ),
+    );
+  }
+
+  Widget _hud(BuildContext context) {
+    final p = sim.player;
+    final pos = sim.positionOf(p);
+    final lap = sim.currentLap(p);
+    final kmh = (p.speed * 0.6).round();
+    final nitroFrac = (p.nitro / p.stats.nitroCapacity).clamp(0.0, 1.0);
+    final recent = sim.events.where((e) => sim.time - e.time < 1.6).toList();
+
+    return Stack(
+      children: [
+        // Position and lap.
+        Positioned(
+          left: 12,
+          top: 8,
+          child: _panel(Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('P$pos', style: _hudText(34, FontWeight.w900)),
+              Text('/${sim.cars.length}', style: _hudText(16, FontWeight.w600)),
+              const SizedBox(width: 14),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text('LAP $lap/${sim.laps}', style: _hudText(18, FontWeight.w800)),
+              ),
+            ],
+          )),
+        ),
+        // Time + minimap + pause.
+        Positioned(
+          right: 12,
+          top: 8,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _panel(Text(formatTime(sim.time), style: _hudText(18, FontWeight.w700))),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () => setState(() => _paused = true),
+                    child: _panel(const Icon(Icons.pause, color: Colors.white, size: 22)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: 130,
+                height: 86,
+                child: CustomPaint(painter: MinimapPainter(sim: sim, repaint: frame)),
+              ),
+            ],
+          ),
+        ),
+        // Drift meter and race messages.
+        Positioned(
+          top: 8,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: Column(
+              children: [
+                if (p.drifting && p.driftChunk > 1)
+                  _panel(
+                    Text(
+                      'DRIFT ${p.driftChunk.round()}${p.combo > 1 ? '  x${p.combo}' : ''}',
+                      style: _hudText(22, FontWeight.w900, color: const Color(0xFFFFC94D)),
+                    ),
+                  )
+                else if (p.combo > 1)
+                  _panel(Text('COMBO x${p.combo}', style: _hudText(16, FontWeight.w800, color: const Color(0xFFFFC94D)))),
+                const SizedBox(height: 6),
+                for (final e in recent)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(e.text, style: _hudText(20, FontWeight.w900, color: e.color)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        // Speed and nitro gauge.
+        Positioned(
+          bottom: 10,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('$kmh', style: _hudText(34, FontWeight.w900)),
+                Text('km/h', style: _hudText(12, FontWeight.w600)),
+                const SizedBox(height: 4),
+                Container(
+                  width: 180,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: Colors.black45,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: Colors.white54),
+                  ),
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: nitroFrac,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: p.nitroActive ? Colors.white : const Color(0xFF4FD8FF),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text('NITRO', style: _hudText(11, FontWeight.w700, color: const Color(0xFF4FD8FF))),
+              ],
+            ),
+          ),
+        ),
+        // Nitro button (left).
+        Positioned(
+          left: 18,
+          bottom: 18,
+          child: Listener(
+            onPointerDown: (_) => p.nitroRequest = true,
+            child: _roundButton(
+              'NITRO',
+              p.nitroActive ? Colors.white : const Color(0xFF1B9CFC),
+              p.nitro > 0.15 * p.stats.nitroCapacity || p.nitroActive,
+              nitroFrac,
+            ),
+          ),
+        ),
+        // Brake / drift button (right).
+        Positioned(
+          right: 18,
+          bottom: 18,
+          child: Listener(
+            onPointerDown: (e) => _brakePointers.add(e.pointer),
+            onPointerUp: (e) => _brakePointers.remove(e.pointer),
+            onPointerCancel: (e) => _brakePointers.remove(e.pointer),
+            child: _roundButton(
+              p.drifting ? 'DRIFT' : 'BRAKE\nDRIFT',
+              p.drifting ? const Color(0xFFFFC94D) : const Color(0xFFE74C3C),
+              true,
+              _brakePointers.isNotEmpty ? 1 : 0,
+            ),
+          ),
+        ),
+        if (!sim.started) Center(child: _countdown()),
+        if (sim.started && sim.time < 0.8 && !sim.finished)
+          Center(child: Text('GO!', style: _hudText(90, FontWeight.w900, color: const Color(0xFF7CFF8A)))),
+        if (sim.finished)
+          Center(
+            child: _panel(Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('FINISH', style: _hudText(56, FontWeight.w900)),
+                Text('อันดับ $pos', style: _hudText(26, FontWeight.w800, color: const Color(0xFFFFC94D))),
+              ],
+            )),
+          ),
+        if (!_hasTilt && sim.time < 8)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 120,
+            child: IgnorePointer(
+              child: Center(
+                child: _panel(Text(
+                  'ไม่พบเซนเซอร์เอียง: ใช้ ← → เลี้ยว, Space เบรก/ดริฟต์, Shift Nitro',
+                  style: _hudText(13, FontWeight.w600),
+                )),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _countdown() {
+    final n = sim.countdown.ceil().clamp(1, 3);
+    return Text('$n', style: _hudText(110, FontWeight.w900, color: const Color(0xFFFFC94D)));
+  }
+
+  Widget _roundButton(String label, Color color, bool enabled, double fill) {
+    const d = 104.0;
+    return Container(
+      width: d,
+      height: d,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: enabled ? 0.28 + 0.25 * fill : 0.12),
+        border: Border.all(color: Colors.white.withValues(alpha: enabled ? 0.85 : 0.3), width: 3),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: _hudText(16, FontWeight.w900, color: Colors.white.withValues(alpha: enabled ? 1 : 0.5)),
+      ),
+    );
+  }
+
+  Widget _pauseOverlay() {
+    return Positioned.fill(
+      child: Container(
+        color: Colors.black54,
+        alignment: Alignment.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('หยุดชั่วคราว', style: _hudText(34, FontWeight.w900)),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: () => setState(() => _paused = false),
+              child: const Padding(padding: EdgeInsets.all(10), child: Text('แข่งต่อ', style: TextStyle(fontSize: 18))),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: _quit,
+              child: const Padding(padding: EdgeInsets.all(10), child: Text('ออกจากการแข่ง', style: TextStyle(fontSize: 16))),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Widget _panel(Widget child) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.42), borderRadius: BorderRadius.circular(10)),
+      child: child,
+    );
+
+TextStyle _hudText(double size, FontWeight w, {Color color = Colors.white}) => TextStyle(
+      fontSize: size,
+      fontWeight: w,
+      color: color,
+      height: 1.05,
+      shadows: const [Shadow(blurRadius: 4, color: Colors.black)],
+    );
+
+class _RotateOverlay extends StatelessWidget {
+  const _RotateOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: Container(
+        color: const Color(0xEE101418),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Transform.rotate(angle: math.pi / 2, child: const Icon(Icons.stay_current_portrait, size: 80, color: Colors.white)),
+            const SizedBox(height: 16),
+            const Text(
+              'กรุณาหมุนโทรศัพท์เป็นแนวนอน\n(ปิดล็อกการหมุนจอด้วย)',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
