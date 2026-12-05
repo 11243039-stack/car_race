@@ -12,6 +12,21 @@ external void _startTilt();
 @JS('readTilt')
 external JSArray<JSNumber> _readTilt();
 
+@JS('fsInfo')
+external JSArray<JSNumber> _fsInfo();
+
+@JS('toggleFullscreen')
+external void _toggleFullscreen();
+
+class FullscreenInfo {
+  const FullscreenInfo(this.supported, this.active, this.standalone);
+  final bool supported;
+  final bool active;
+
+  /// Opened from the Home Screen: already full screen.
+  final bool standalone;
+}
+
 class TiltReading {
   const TiltReading(this.x, this.y, this.z, this.angle, this.count);
   final double x;
@@ -47,6 +62,22 @@ class Browser {
     } catch (_) {
       return const TiltReading(0, 0, 0, 0, 0);
     }
+  }
+
+  static FullscreenInfo fullscreenInfo() {
+    try {
+      final v = _fsInfo().toDart.map((n) => n.toDartDouble).toList();
+      return FullscreenInfo(v[0] > 0, v[1] > 0, v[2] > 0);
+    } catch (_) {
+      return const FullscreenInfo(false, false, false);
+    }
+  }
+
+  /// Must be called from a tap.
+  static void toggleFullscreen() {
+    try {
+      _toggleFullscreen();
+    } catch (_) {}
   }
 
   static String? load(String key) {

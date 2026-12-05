@@ -12,6 +12,7 @@ import '../game/track_geometry.dart';
 import '../platform/browser.dart';
 import 'backdrop.dart';
 import 'common.dart';
+import 'fullscreen.dart';
 import 'story.dart';
 
 const _racePrize = [600, 350, 200, 100];
@@ -156,6 +157,12 @@ class _MenuScreenState extends State<MenuScreen> {
             );
           },
         ),
+          ),
+          const SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(padding: EdgeInsets.all(10), child: FullscreenButton()),
+            ),
           ),
         ],
       ),

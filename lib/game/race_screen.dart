@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../platform/browser.dart';
+import '../ui/fullscreen.dart';
 import 'effects.dart';
 import 'race_painter.dart';
 import 'race_setup.dart';
@@ -422,6 +423,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               onPressed: _quit,
               child: const Padding(padding: EdgeInsets.all(10), child: Text('Quit race', style: TextStyle(fontSize: 16))),
             ),
+            const SizedBox(height: 16),
+            const FullscreenButton(),
           ],
         ),
       ),
