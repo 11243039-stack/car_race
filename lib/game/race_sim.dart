@@ -231,7 +231,7 @@ class RaceSim {
     if (car.drifting) vf -= 35 * h;
 
     final speedFactor = (vf.abs() / 140).clamp(0.35, 1.0);
-    final highSpeedDamp = 1 - 0.25 * (vf / s.maxSpeed).clamp(0.0, 1.2);
+    final highSpeedDamp = 1 - 0.4 * (vf / s.maxSpeed).clamp(0.0, 1.2);
     var turn = car.steer * s.turnRate * speedFactor * highSpeedDamp;
     if (car.drifting) turn *= 1.45;
     car.heading = wrapAngle(car.heading + turn * h);

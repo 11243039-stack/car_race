@@ -15,9 +15,9 @@ extension SurfaceX on Surface {
         Surface.wet => 0.97,
       };
   String get label => switch (this) {
-        Surface.dry => 'แห้ง',
-        Surface.sand => 'ทราย',
-        Surface.wet => 'เปียก',
+        Surface.dry => 'Dry',
+        Surface.sand => 'Sand',
+        Surface.wet => 'Wet',
       };
 }
 
@@ -75,10 +75,10 @@ const tracks = <TrackDef>[
   TrackDef(
     id: 'harbor',
     name: 'Harbor Yard Circuit',
-    subtitle: 'ท่าเรือ',
+    subtitle: 'Harbor',
     surface: Surface.dry,
-    difficulty: 'ง่าย',
-    feature: 'โค้งกว้าง ทางตรงสั้น เหมาะกับการเรียนรู้',
+    difficulty: 'Easy',
+    feature: 'Wide corners, short straights. Good for learning.',
     halfWidth: 90,
     points: [
       Offset(950, 362),
@@ -109,10 +109,10 @@ const tracks = <TrackDef>[
   TrackDef(
     id: 'coastal',
     name: 'Coastal Highway',
-    subtitle: 'ริมทะเล',
+    subtitle: 'Seaside',
     surface: Surface.dry,
-    difficulty: 'ง่าย–กลาง',
-    feature: 'ทางตรงยาวให้ใช้ Nitro และโค้งหักศอก',
+    difficulty: 'Easy–Medium',
+    feature: 'Long straights for Nitro, plus hairpins.',
     halfWidth: 85,
     points: [
       Offset(1350, 450),
@@ -143,10 +143,10 @@ const tracks = <TrackDef>[
   TrackDef(
     id: 'desert',
     name: 'Desert Dunes',
-    subtitle: 'ทะเลทราย',
+    subtitle: 'Desert',
     surface: Surface.sand,
-    difficulty: 'กลาง',
-    feature: 'พื้นทรายเกาะถนนต่ำ ดริฟต์ง่ายขึ้น',
+    difficulty: 'Medium',
+    feature: 'Low-grip sand makes drifting easier.',
     halfWidth: 95,
     points: [
       Offset(1300, 505),

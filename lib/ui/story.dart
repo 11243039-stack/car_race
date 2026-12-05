@@ -7,23 +7,23 @@ import 'common.dart';
 class Story {
   static const intro = (
     'intro',
-    'จากคนขับรถบรรทุก',
-    'คุณคือคนขับรถบรรทุกส่งของประจำท่าเรือ ที่ขึ้นชื่อเรื่องฝีมือดริฟต์เข้าโค้ง\n\n'
-        'วันหนึ่งผู้จัดการทีมแข่งเห็นคุณเหวี่ยงรถบรรทุกผ่านลานตู้คอนเทนเนอร์ และชวนลงสนาม Class C\n\n'
-        'เป้าหมาย: ชนะเพื่อหาเงินซื้อรถใหม่ และไปให้ถึงแชมป์โลก Rex Vortex',
+    'From Truck Driver...',
+    'You are a harbor delivery truck driver, famous for drifting through corners.\n\n'
+        'One day a team manager sees you slide your truck through the container yard and invites you to race in Class C.\n\n'
+        'Goal: win races, earn money for new cars, and take on world champion Rex Vortex.',
   );
 
   static const classB = (
     'classB',
-    'ปลดล็อก Class B!',
-    'ผลงานใน Championship Class C ทำให้ทีมระดับโลกจับตามองคุณ\n\n'
-        'ตอนนี้ซื้อ Apex GT ได้แล้ว และใน Class B แชมป์ผู้ไม่เคยพลาดอย่าง Rex Vortex กำลังรออยู่',
+    'Class B Unlocked!',
+    'Your Class C Championship result has caught the eye of the world-class teams.\n\n'
+        'You can now buy the Apex GT. In Class B, the flawless champion Rex Vortex is waiting.',
   );
 
   static const champion = (
     'champion',
-    'แชมป์ Circuit Rush!',
-    'คุณเอาชนะ Rex Vortex ได้!\n\nจากคนขับรถบรรทุกส่งของ สู่แชมป์ระดับโลก ขอบคุณที่เล่นครับ',
+    'Circuit Rush Champion!',
+    'You beat Rex Vortex!\n\nFrom delivery truck driver to world champion. Thanks for playing!',
   );
 
   static Future<void> showOnce(BuildContext context, (String, String, String) beat) async {

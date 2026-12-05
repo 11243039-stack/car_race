@@ -65,7 +65,7 @@ class _MenuScreenState extends State<MenuScreen> {
                 const SizedBox(height: 10),
                 MoneyChip(p.money),
                 const SizedBox(height: 8),
-                Text('รถที่ใช้: ${car.name} (${car.carClass.label})', style: const TextStyle(color: Colors.white70, fontSize: 14)),
+                Text('Car: ${car.name} (${car.carClass.label})', style: const TextStyle(color: Colors.white70, fontSize: 14)),
               ],
             );
             final buttons = Column(
@@ -74,14 +74,14 @@ class _MenuScreenState extends State<MenuScreen> {
               children: [
                 BigButton(
                   label: 'CAREER',
-                  sub: 'แข่งทีละสนาม หาเงินซื้อรถและอัปเกรด',
+                  sub: 'Race single tracks, earn money for cars and upgrades',
                   icon: Icons.flag,
                   onTap: () => _go(const CareerScreen()),
                 ),
                 const SizedBox(height: 10),
                 BigButton(
                   label: 'CHAMPIONSHIP',
-                  sub: '3 สนาม สนามละ 2 รอบ เก็บคะแนนชิงแชมป์',
+                  sub: '3 tracks, 2 laps each. Score points for the title',
                   icon: Icons.emoji_events,
                   color: const Color(0xFFB8860B),
                   onTap: () => _go(const ChampionshipScreen()),
@@ -91,8 +91,8 @@ class _MenuScreenState extends State<MenuScreen> {
                   children: [
                     Expanded(
                       child: BigButton(
-                        label: 'โรงรถ',
-                        sub: 'เลือก ซื้อ อัปเกรด',
+                        label: 'GARAGE',
+                        sub: 'Select, buy, upgrade',
                         icon: Icons.garage,
                         color: const Color(0xFF2E6DA4),
                         onTap: () => _go(const GarageScreen()),
@@ -101,8 +101,8 @@ class _MenuScreenState extends State<MenuScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: BigButton(
-                        label: 'ตั้งค่า',
-                        sub: 'ทดสอบการเอียง',
+                        label: 'SETTINGS',
+                        sub: 'Tilt test',
                         icon: Icons.settings,
                         color: const Color(0xFF4A5560),
                         onTap: () => _go(const SettingsScreen()),
@@ -165,7 +165,7 @@ class _CareerScreenState extends State<CareerScreen> {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ResultsScreen(
         result: result,
-        lines: [('เงินรางวัลอันดับ ${result.playerPosition}', prize), ('โบนัส Drift Score', bonus)],
+        lines: [('Prize for P${result.playerPosition}', prize), ('Drift Score bonus', bonus)],
       ),
     ));
     if (mounted) setState(() {});
@@ -180,14 +180,14 @@ class _CareerScreenState extends State<CareerScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          Text('รถ: ${car.name} · คู่แข่ง ${car.carClass.label}: ${aiFor(car.carClass).map((a) => a.name).join(', ')}',
+          Text('Car: ${car.name} · ${car.carClass.label} rivals: ${aiFor(car.carClass).map((a) => a.name).join(', ')}',
               style: const TextStyle(color: Colors.white70)),
           const SizedBox(height: 10),
           for (var i = 0; i < tracks.length; i++) ...[
             TrackCard(
               track: tracks[i],
               index: i,
-              trailing: 'ชนะได้ \$${careerPrize(1, i, car.carClass)}',
+              trailing: 'Win \$${careerPrize(1, i, car.carClass)}',
               onTap: () => _race(i),
             ),
             const SizedBox(height: 10),
@@ -237,7 +237,7 @@ class TrackCard extends StatelessWidget {
                   children: [
                     Text('${track.name} (${track.subtitle})',
                         style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
-                    Text('พื้นผิว: ${track.surface.label} · ความยาก: ${track.difficulty}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                    Text('Surface: ${track.surface.label} · Difficulty: ${track.difficulty}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
                     Text(track.feature, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                   ],
                 ),
@@ -283,7 +283,7 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
   void _resetPoints() {
     points
       ..clear()
-      ..['คุณ'] = 0;
+      ..['You'] = 0;
     for (final a in aiFor(car.carClass)) {
       points[a.name] = 0;
     }
@@ -294,7 +294,7 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
     return list;
   }
 
-  int get playerRank => table.indexWhere((e) => e.key == 'คุณ') + 1;
+  int get playerRank => table.indexWhere((e) => e.key == 'You') + 1;
 
   Future<void> _nextRace() async {
     final p = Game.profile;
@@ -305,7 +305,7 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
     );
     if (result == null || !mounted) return;
     for (final row in result.rows) {
-      final key = row.isPlayer ? 'คุณ' : row.name;
+      final key = row.isPlayer ? 'You' : row.name;
       points[key] = (points[key] ?? 0) + champPoints[(row.position - 1).clamp(0, 3)];
     }
     playerPositions.add(result.playerPosition);
@@ -315,15 +315,15 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
     raceIndex++;
 
     final lines = <(String, int)>[
-      ('เงินรางวัลสนาม', prize),
-      ('โบนัส Drift Score', bonus),
+      ('Race prize', prize),
+      ('Drift Score bonus', bonus),
     ];
     if (raceIndex >= tracks.length) {
       finished = true;
       final rank = playerRank;
       final finalBonus = (_champBonus[(rank - 1).clamp(0, 3)] * car.carClass.prizeMult).round();
       p.money += finalBonus;
-      lines.add(('โบนัสจบแชมป์อันดับ $rank', finalBonus));
+      lines.add(('Championship P$rank bonus', finalBonus));
       final key = car.carClass.name;
       final prev = p.bestChampionship[key];
       if (prev == null || rank < prev) p.bestChampionship[key] = rank;
@@ -334,7 +334,7 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
       builder: (_) => ResultsScreen(
         result: result,
         lines: lines,
-        extra: 'คะแนนแชมป์ +${champPoints[(result.playerPosition - 1).clamp(0, 3)]} (รวม ${points['คุณ']})',
+        extra: 'Championship points +${champPoints[(result.playerPosition - 1).clamp(0, 3)]} (total ${points['You']})',
       ),
     ));
     if (!mounted) return;
@@ -364,7 +364,7 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
     final left = ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 8, 16),
       children: [
-        Text('${car.carClass.label} · รถ ${car.name}', style: const TextStyle(color: Colors.white70)),
+        Text('${car.carClass.label} · Car: ${car.name}', style: const TextStyle(color: Colors.white70)),
         const SizedBox(height: 8),
         for (var i = 0; i < tracks.length; i++) ...[
           TrackCard(
@@ -379,13 +379,13 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
         const SizedBox(height: 4),
         if (!finished)
           BigButton(
-            label: raceIndex == 0 ? 'เริ่ม Championship' : 'แข่งสนามที่ ${raceIndex + 1}',
+            label: raceIndex == 0 ? 'Start Championship' : 'Race ${raceIndex + 1} of 3',
             sub: tracks[raceIndex].name,
             icon: Icons.play_arrow,
             onTap: _nextRace,
           )
         else
-          BigButton(label: 'เริ่ม Championship ใหม่', icon: Icons.replay, onTap: _restart),
+          BigButton(label: 'New Championship', icon: Icons.replay, onTap: _restart),
       ],
     );
     final right = Container(
@@ -395,10 +395,10 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(finished ? 'ผลแชมป์สุดท้าย' : 'ตารางคะแนน',
+          Text(finished ? 'Final Standings' : 'Standings',
               style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
-          const Text('คะแนน 10 / 6 / 3 / 1 ตามอันดับ', style: TextStyle(color: Colors.white54, fontSize: 12)),
+          const Text('Points: 10 / 6 / 3 / 1 by finishing position', style: TextStyle(color: Colors.white54, fontSize: 12)),
           const SizedBox(height: 8),
           for (var i = 0; i < standings.length; i++)
             Padding(
@@ -410,8 +410,8 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
                     child: Text(
                       standings[i].key,
                       style: TextStyle(
-                        color: standings[i].key == 'คุณ' ? accent : Colors.white,
-                        fontWeight: standings[i].key == 'คุณ' ? FontWeight.w900 : FontWeight.w500,
+                        color: standings[i].key == 'You' ? accent : Colors.white,
+                        fontWeight: standings[i].key == 'You' ? FontWeight.w900 : FontWeight.w500,
                         fontSize: 16,
                       ),
                     ),
@@ -423,11 +423,11 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
           if (finished) ...[
             const SizedBox(height: 10),
             Text(
-              playerRank == 1 ? 'คุณคือแชมป์ ${car.carClass.label}!' : 'จบอันดับ $playerRank',
+              playerRank == 1 ? 'You are the ${car.carClass.label} Champion!' : 'Finished P$playerRank',
               style: const TextStyle(color: Color(0xFFFFC94D), fontSize: 18, fontWeight: FontWeight.w900),
             ),
             if (car.carClass == CarClass.c && playerRank <= 2)
-              const Text('ปลดล็อก Apex GT (Class B) แล้ว ไปซื้อที่โรงรถ', style: TextStyle(color: Colors.white70)),
+              const Text('Apex GT (Class B) unlocked! Buy it in the Garage.', style: TextStyle(color: Colors.white70)),
           ],
         ],
       ),
@@ -480,7 +480,7 @@ class ResultsScreen extends StatelessWidget {
                       style: TextStyle(color: r.isPlayer ? accent : Colors.white, fontSize: 16, fontWeight: r.isPlayer ? FontWeight.w900 : FontWeight.w500),
                     ),
                   ),
-                  Text(r.finishTime == null ? 'ยังไม่เข้าเส้น' : formatTime(r.finishTime),
+                  Text(r.finishTime == null ? 'DNF' : formatTime(r.finishTime),
                       style: const TextStyle(color: Colors.white70, fontFeatures: [FontFeature.tabularFigures()])),
                 ],
               ),
@@ -491,22 +491,22 @@ class ResultsScreen extends StatelessWidget {
     final summary = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('อันดับ ${result.playerPosition}', style: const TextStyle(color: Color(0xFFFFC94D), fontSize: 40, fontWeight: FontWeight.w900)),
+        Text('Position ${result.playerPosition}', style: const TextStyle(color: Color(0xFFFFC94D), fontSize: 40, fontWeight: FontWeight.w900)),
         Text('Drift Score: ${result.driftScore}', style: const TextStyle(color: Colors.white, fontSize: 18)),
-        Text('รอบที่ดีที่สุด: ${formatTime(result.bestLap)}', style: const TextStyle(color: Colors.white70)),
+        Text('Best lap: ${formatTime(result.bestLap)}', style: const TextStyle(color: Colors.white70)),
         if (extra != null) ...[const SizedBox(height: 6), Text(extra!, style: const TextStyle(color: Color(0xFF7CFF8A), fontSize: 16))],
         const SizedBox(height: 12),
         for (final l in lines)
           Text('${l.$1}: +\$${l.$2}', style: const TextStyle(color: Colors.white, fontSize: 15)),
         const Divider(color: Colors.white24),
-        Text('รวม +\$$total', style: const TextStyle(color: Color(0xFFFFC94D), fontSize: 22, fontWeight: FontWeight.w900)),
-        Text('เงินทั้งหมด \$${Game.profile.money}', style: const TextStyle(color: Colors.white70)),
+        Text('Total +\$$total', style: const TextStyle(color: Color(0xFFFFC94D), fontSize: 22, fontWeight: FontWeight.w900)),
+        Text('Money: \$${Game.profile.money}', style: const TextStyle(color: Colors.white70)),
         const SizedBox(height: 14),
-        BigButton(label: 'ต่อไป', icon: Icons.arrow_forward, onTap: () => Navigator.of(context).pop()),
+        BigButton(label: 'Continue', icon: Icons.arrow_forward, onTap: () => Navigator.of(context).pop()),
       ],
     );
     return ScreenFrame(
-      title: 'สรุปผลการแข่ง',
+      title: 'RACE RESULTS',
       showBack: false,
       child: LayoutBuilder(
         builder: (context, c) => SingleChildScrollView(
@@ -568,12 +568,12 @@ class _GarageScreenState extends State<GarageScreen> {
                           Text(
                             c.carClass.label +
                                 (p.selected == c.id
-                                    ? ' · กำลังใช้'
+                                    ? ' · In use'
                                     : p.owned.contains(c.id)
-                                        ? ' · มีแล้ว'
+                                        ? ' · Owned'
                                         : p.isUnlocked(c)
                                             ? ' · \$${c.price}'
-                                            : ' · ล็อก'),
+                                            : ' · Locked'),
                             style: TextStyle(color: p.selected == c.id ? accent : Colors.white60, fontSize: 13),
                           ),
                         ],
@@ -596,18 +596,18 @@ class _GarageScreenState extends State<GarageScreen> {
         Text(car.name, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
         Text(car.description, style: const TextStyle(color: Colors.white70)),
         const SizedBox(height: 8),
-        StatBar('ความเร็ว', (stats.maxSpeed - 280) / 260),
-        StatBar('การเลี้ยว', (stats.turnRate - 1.8) / 1.8),
-        StatBar('ดริฟต์', (2.0 - stats.driftGrip) / 1.4 * 0.5 + stats.driftScore / 2.6 * 0.5),
+        StatBar('Speed', (stats.maxSpeed - 280) / 260),
+        StatBar('Handling', (stats.turnRate - 1.6) / 1.5),
+        StatBar('Drift', (2.0 - stats.driftGrip) / 1.4 * 0.5 + stats.driftScore / 2.6 * 0.5),
         StatBar('Nitro', stats.nitroCapacity / 5.0, color: const Color(0xFF4FD8FF)),
-        StatBar('ความทนทาน', stats.durability, color: const Color(0xFF7CFF8A)),
+        StatBar('Durability', stats.durability, color: const Color(0xFF7CFF8A)),
         const SizedBox(height: 10),
         if (!owned)
           BigButton(
-            label: unlocked ? 'ซื้อ \$${car.price}' : 'ล็อก',
+            label: unlocked ? 'Buy \$${car.price}' : 'Locked',
             sub: unlocked
-                ? (p.money >= car.price ? null : 'เงินไม่พอ')
-                : 'ต้องจบอันดับ 1–2 ใน Championship Class C',
+                ? (p.money >= car.price ? null : 'Not enough money')
+                : 'Finish top 2 in the Class C Championship',
             icon: unlocked ? Icons.shopping_cart : Icons.lock,
             onTap: unlocked && p.money >= car.price
                 ? () => setState(() {
@@ -620,7 +620,7 @@ class _GarageScreenState extends State<GarageScreen> {
           )
         else if (p.selected != car.id)
           BigButton(
-            label: 'ใช้รถคันนี้',
+            label: 'Use this car',
             icon: Icons.check,
             onTap: () => setState(() {
               p.selected = car.id;
@@ -628,10 +628,10 @@ class _GarageScreenState extends State<GarageScreen> {
             }),
           )
         else
-          const Text('✓ กำลังใช้คันนี้', style: TextStyle(color: Color(0xFF7CFF8A), fontSize: 16, fontWeight: FontWeight.w800)),
+          const Text('✓ In use', style: TextStyle(color: Color(0xFF7CFF8A), fontSize: 16, fontWeight: FontWeight.w800)),
         if (owned) ...[
           const SizedBox(height: 14),
-          Text('อัปเกรด (สูงสุด ${car.maxUpgrade} ระดับต่ออย่าง)',
+          Text('Upgrades (max ${car.maxUpgrade} levels each)',
               style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
           for (final u in Upgrade.values) _upgradeRow(car, u, levels),
@@ -640,7 +640,7 @@ class _GarageScreenState extends State<GarageScreen> {
     );
 
     return ScreenFrame(
-      title: 'โรงรถ',
+      title: 'GARAGE',
       actions: [MoneyChip(p.money)],
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -770,11 +770,11 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
   Widget build(BuildContext context) {
     final p = Game.profile;
     return ScreenFrame(
-      title: 'ตั้งค่า',
+      title: 'SETTINGS',
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          const Text('ทดสอบการเอียง: ถือโทรศัพท์แนวนอนแล้วเอียงซ้าย–ขวาเหมือนพวงมาลัย',
+          const Text('Tilt test: hold the phone in landscape and tilt left/right like a steering wheel',
               style: TextStyle(color: Colors.white, fontSize: 15)),
           const SizedBox(height: 10),
           SizedBox(
@@ -797,15 +797,15 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
           const SizedBox(height: 4),
           Text(
             reading.count == 0
-                ? 'ยังไม่ได้รับค่าจากเซนเซอร์ (บนคอมพิวเตอร์ให้ใช้ปุ่มลูกศร)'
-                : 'เลี้ยว: ${steer >= 0 ? 'ขวา' : 'ซ้าย'} ${(steer.abs() * 100).round()}%  ·  '
-                    'x=${reading.x.toStringAsFixed(1)} y=${reading.y.toStringAsFixed(1)} z=${reading.z.toStringAsFixed(1)} หมุนจอ=${reading.angle.round()}°',
+                ? 'No sensor data yet (on a computer, use the arrow keys)'
+                : 'Steer: ${steer >= 0 ? 'right' : 'left'} ${(steer.abs() * 100).round()}%  ·  '
+                    'x=${reading.x.toStringAsFixed(1)} y=${reading.y.toStringAsFixed(1)} z=${reading.z.toStringAsFixed(1)} rotation=${reading.angle.round()}°',
             style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
           const SizedBox(height: 12),
           SwitchListTile(
-            title: const Text('สลับทิศการเลี้ยว', style: TextStyle(color: Colors.white)),
-            subtitle: const Text('เปิดถ้าเอียงขวาแล้วแถบวิ่งไปซ้าย', style: TextStyle(color: Colors.white54)),
+            title: const Text('Invert steering', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('Turn on if tilting right moves the bar left', style: TextStyle(color: Colors.white54)),
             value: p.invertSteer,
             onChanged: (v) {
               p.invertSteer = v;
@@ -813,7 +813,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
             },
           ),
           ListTile(
-            title: Text('ความไวการเอียง: ${p.sensitivity.toStringAsFixed(1)}x', style: const TextStyle(color: Colors.white)),
+            title: Text('Tilt sensitivity: ${p.sensitivity.toStringAsFixed(1)}x', style: const TextStyle(color: Colors.white)),
             subtitle: Slider(
               value: p.sensitivity,
               min: 0.6,
@@ -827,8 +827,8 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
           ),
           const SizedBox(height: 8),
           const Text(
-            'วิธีควบคุม: รถเร่งเอง · เอียงเพื่อเลี้ยว · กดปุ่มขวาค้างตอนเลี้ยว = ดริฟต์, ไม่เลี้ยว = เบรก · ปุ่มซ้าย = Nitro\n'
-            'คีย์บอร์ด: ← → เลี้ยว, Space เบรก/ดริฟต์, Shift Nitro',
+            'Controls: auto-accelerate · tilt to steer · hold the right button while turning = drift, while straight = brake · left button = Nitro\n'
+            'Keyboard: ← → steer, Space brake/drift, Shift Nitro',
             style: TextStyle(color: Colors.white70, height: 1.5),
           ),
           const SizedBox(height: 16),
@@ -839,11 +839,11 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
                 final ok = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('ล้างความคืบหน้า?'),
-                    content: const Text('เงิน รถ และอัปเกรดทั้งหมดจะหายไป'),
+                    title: const Text('Reset progress?'),
+                    content: const Text('All money, cars and upgrades will be lost.'),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
-                      FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('ล้าง')),
+                      TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+                      FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Reset')),
                     ],
                   ),
                 );
@@ -852,7 +852,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
                   setState(() {});
                 }
               },
-              child: const Text('ล้างความคืบหน้าทั้งหมด', style: TextStyle(color: Colors.redAccent)),
+              child: const Text('Reset all progress', style: TextStyle(color: Colors.redAccent)),
             ),
           ),
         ],

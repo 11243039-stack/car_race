@@ -59,11 +59,11 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _start() async {
     // Call straight away (no await before it) to stay inside the tap.
     final future = Browser.requestMotion();
-    setState(() => _status = 'กำลังขอสิทธิ์ใช้เซนเซอร์...\n(ถ้าไม่มีป๊อปอัป ให้แตะหน้าจออีกครั้ง)');
+    setState(() => _status = 'Requesting motion sensor access...\n(If no prompt appears, tap the screen again)');
     final result = await future;
     if (!mounted) return;
     if (result != 'granted' && result != 'not_needed') {
-      setState(() => _status = 'ไม่ได้รับสิทธิ์เซนเซอร์ ($result)\nเล่นต่อได้ด้วยคีย์บอร์ด หรือแตะเพื่อลองใหม่');
+      setState(() => _status = 'Motion sensor not allowed ($result)\nYou can still play with a keyboard');
       await Future<void>.delayed(const Duration(milliseconds: 1500));
       if (!mounted) return;
     }
@@ -87,12 +87,12 @@ class _SplashScreenState extends State<SplashScreen> {
                     style: TextStyle(color: accent, fontSize: 54, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, height: 1)),
                 const SizedBox(height: 28),
                 Text(
-                  _status ?? 'แตะเพื่อเริ่ม',
+                  _status ?? 'Tap to start',
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
-                const Text('ถือโทรศัพท์แนวนอน · เอียงเพื่อเลี้ยว', style: TextStyle(color: Colors.white54)),
+                const Text('Hold your phone in landscape · Tilt to steer', style: TextStyle(color: Colors.white54)),
               ],
             ),
           ),

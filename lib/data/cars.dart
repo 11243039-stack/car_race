@@ -19,11 +19,11 @@ extension UpgradeX on Upgrade {
         Upgrade.body => 'Body / Weight',
       };
   String get detail => switch (this) {
-        Upgrade.engine => 'ความเร็วสูงสุดและอัตราเร่ง',
-        Upgrade.tires => 'การเกาะถนนและการเลี้ยว',
-        Upgrade.nitroTank => 'ขนาดเกจและความเร็วชาร์จ Nitro',
-        Upgrade.driftTuning => 'ดริฟต์ง่ายขึ้น ได้คะแนนมากขึ้น',
-        Upgrade.body => 'ความทนทาน ชนแล้วเสียความเร็วน้อยลง',
+        Upgrade.engine => 'Top speed and acceleration',
+        Upgrade.tires => 'Grip and steering',
+        Upgrade.nitroTank => 'Nitro gauge size and charge rate',
+        Upgrade.driftTuning => 'Easier drifts, more drift points',
+        Upgrade.body => 'Durability: lose less speed in crashes',
       };
 }
 
@@ -174,7 +174,7 @@ const truck = CarSpec(
   width: 30,
   maxSpeed: 340,
   accel: 175,
-  turnRate: 2.3,
+  turnRate: 2.05,
   grip: 7,
   driftGrip: 1.7,
   driftScore: 0.8,
@@ -185,7 +185,7 @@ const truck = CarSpec(
   mass: 2.0,
   maxUpgrade: 3,
   isTruck: true,
-  description: 'รถบรรทุกคู่ใจ หนัก เลี้ยวยาก แต่ทนต่อการชน',
+  description: 'Your trusty truck. Heavy and slow to turn, but shrugs off crashes.',
 );
 
 const comet = CarSpec(
@@ -198,7 +198,7 @@ const comet = CarSpec(
   width: 24,
   maxSpeed: 385,
   accel: 225,
-  turnRate: 2.8,
+  turnRate: 2.45,
   grip: 8,
   driftGrip: 1.15,
   driftScore: 1.1,
@@ -209,7 +209,7 @@ const comet = CarSpec(
   mass: 1.0,
   price: 1200,
   maxUpgrade: 4,
-  description: 'รถสปอร์ตเบา เลี้ยวไว ดริฟต์ง่าย',
+  description: 'Light sports car. Quick to turn, easy to drift.',
 );
 
 const apex = CarSpec(
@@ -222,7 +222,7 @@ const apex = CarSpec(
   width: 24,
   maxSpeed: 445,
   accel: 275,
-  turnRate: 3.0,
+  turnRate: 2.65,
   grip: 9,
   driftGrip: 1.0,
   driftScore: 1.3,
@@ -233,7 +233,7 @@ const apex = CarSpec(
   mass: 1.1,
   price: 3500,
   maxUpgrade: 5,
-  description: 'รถแข่งระดับโลก เร็วที่สุด ต้องจบอันดับ 1–2 ใน Championship Class C',
+  description: 'World-class racer, the fastest car. Unlocks with a top-2 finish in the Class C Championship.',
 );
 
 const playerCars = <CarSpec>[truck, comet, apex];

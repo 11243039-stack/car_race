@@ -141,7 +141,7 @@ Future<void> showStory(BuildContext context, String title, String body) {
         child: Text(body, style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.5)),
       ),
       actions: [
-        FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('ไปกันเลย')),
+        FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Let's go")),
       ],
     ),
   );

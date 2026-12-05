@@ -308,7 +308,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('FINISH', style: _hudText(56, FontWeight.w900)),
-                Text('อันดับ $pos', style: _hudText(26, FontWeight.w800, color: const Color(0xFFFFC94D))),
+                Text('Position $pos', style: _hudText(26, FontWeight.w800, color: const Color(0xFFFFC94D))),
               ],
             )),
           ),
@@ -320,7 +320,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             child: IgnorePointer(
               child: Center(
                 child: _panel(Text(
-                  'ไม่พบเซนเซอร์เอียง: ใช้ ← → เลี้ยว, Space เบรก/ดริฟต์, Shift Nitro',
+                  'No tilt sensor: ← → steer, Space brake/drift, Shift Nitro',
                   style: _hudText(13, FontWeight.w600),
                 )),
               ),
@@ -362,16 +362,16 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('หยุดชั่วคราว', style: _hudText(34, FontWeight.w900)),
+            Text('Paused', style: _hudText(34, FontWeight.w900)),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => setState(() => _paused = false),
-              child: const Padding(padding: EdgeInsets.all(10), child: Text('แข่งต่อ', style: TextStyle(fontSize: 18))),
+              child: const Padding(padding: EdgeInsets.all(10), child: Text('Resume', style: TextStyle(fontSize: 18))),
             ),
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: _quit,
-              child: const Padding(padding: EdgeInsets.all(10), child: Text('ออกจากการแข่ง', style: TextStyle(fontSize: 16))),
+              child: const Padding(padding: EdgeInsets.all(10), child: Text('Quit race', style: TextStyle(fontSize: 16))),
             ),
           ],
         ),
@@ -410,7 +410,7 @@ class _RotateOverlay extends StatelessWidget {
             Transform.rotate(angle: math.pi / 2, child: const Icon(Icons.stay_current_portrait, size: 80, color: Colors.white)),
             const SizedBox(height: 16),
             const Text(
-              'กรุณาหมุนโทรศัพท์เป็นแนวนอน\n(ปิดล็อกการหมุนจอด้วย)',
+              'Please rotate your phone to landscape\n(and turn off rotation lock)',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
             ),
