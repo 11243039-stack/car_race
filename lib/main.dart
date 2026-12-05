@@ -37,8 +37,21 @@ class CircuitRushApp extends StatelessWidget {
 }
 
 /// `?demo=harbor` (or coastal/desert) opens a race where the AI drives;
-/// `?guide=0..4` opens a How to Play page (for screenshots).
+/// `?guide=0..4` opens a How to Play page and `?screen=menu|career|
+/// championship|garage|settings` opens that screen (for screenshots).
 Widget? _demoRace() {
+  switch (Uri.base.queryParameters['screen']) {
+    case 'menu':
+      return const MenuScreen();
+    case 'career':
+      return const CareerScreen();
+    case 'championship':
+      return const ChampionshipScreen();
+    case 'garage':
+      return const GarageScreen();
+    case 'settings':
+      return const SettingsScreen();
+  }
   final guide = int.tryParse(Uri.base.queryParameters['guide'] ?? '');
   if (guide != null) return TutorialScreen(initialPage: guide.clamp(0, 4));
   final id = Uri.base.queryParameters['demo'];
