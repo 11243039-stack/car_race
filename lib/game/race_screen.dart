@@ -499,6 +499,31 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     );
   }
 
+  /// Quick tilt tuning in the pause menu: try a value, resume, feel it.
+  Widget _tiltTuner() {
+    final p = Game.profile;
+    void change(double d) {
+      setState(() => p.sensitivity = ((p.sensitivity + d) * 10).round().clamp(6, 18) / 10);
+      Game.save();
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        OutlinedButton(onPressed: p.sensitivity > 0.6 ? () => change(-0.1) : null, child: const Text('− Softer')),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            'Tilt ${p.sensitivity.toStringAsFixed(1)}x\nfull turn at ${TiltSteering.fullLockAt(p.sensitivity).toStringAsFixed(0)}°',
+            textAlign: TextAlign.center,
+            style: _hudText(14, FontWeight.w700),
+          ),
+        ),
+        OutlinedButton(onPressed: p.sensitivity < 1.8 ? () => change(0.1) : null, child: const Text('Sharper +')),
+      ],
+    );
+  }
+
   Widget _pauseOverlay() {
     return Positioned.fill(
       child: Container(
@@ -508,7 +533,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('Paused', style: _hudText(34, FontWeight.w900)),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
+            if (Game.profile.tiltControl) ...[
+              _tiltTuner(),
+              const SizedBox(height: 12),
+            ],
             FilledButton(
               onPressed: () => setState(() => _paused = false),
               child: const Padding(padding: EdgeInsets.all(10), child: Text('Resume', style: TextStyle(fontSize: 18))),
