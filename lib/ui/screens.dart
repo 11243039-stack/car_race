@@ -634,9 +634,7 @@ class _GarageScreenState extends State<GarageScreen> {
       ],
     );
 
-    final detail = ListView(
-      padding: const EdgeInsets.fromLTRB(8, 0, 16, 16),
-      children: [
+    final detailChildren = <Widget>[
         // Showroom: spotlight, floor and a big picture of the car.
         Container(
           height: 130,
@@ -725,15 +723,65 @@ class _GarageScreenState extends State<GarageScreen> {
           const SizedBox(height: 6),
           for (final u in Upgrade.values) _upgradeRow(car, u, levels),
         ],
+    ];
+
+    // Portrait: a row of compact car tiles above the details.
+    final picker = Row(
+      children: [
+        for (final c in playerCars)
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => viewing = c.id),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                decoration: BoxDecoration(
+                  color: c.id == viewing ? shade(c.color, -0.55) : card.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: c.id == viewing ? c.color : Colors.transparent, width: 2),
+                ),
+                child: Column(
+                  children: [
+                    SizedBox(width: 64, height: 32, child: CustomPaint(painter: CarPreviewPainter(c))),
+                    const SizedBox(height: 4),
+                    Text(c.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                    Text(
+                      p.selected == c.id
+                          ? 'In use'
+                          : p.owned.contains(c.id)
+                              ? 'Owned'
+                              : p.isUnlocked(c)
+                                  ? '\$${c.price}'
+                                  : 'Locked',
+                      style: TextStyle(color: p.selected == c.id ? accent : Colors.white60, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
       ],
     );
 
     return ScreenFrame(
       title: 'GARAGE',
       actions: [MoneyChip(p.money)],
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [SizedBox(width: 260, child: list), Expanded(child: detail)],
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth >= 640
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 260, child: list),
+                  Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(8, 0, 16, 16), children: detailChildren)),
+                ],
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                children: [picker, const SizedBox(height: 10), ...detailChildren],
+              ),
       ),
     );
   }
@@ -833,7 +881,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          const Text('Tilt test: hold the phone in landscape and tilt left/right like a steering wheel',
+          const Text('Tilt test: hold the phone upright and tilt it left/right like a steering wheel',
               style: TextStyle(color: Colors.white, fontSize: 15)),
           const SizedBox(height: 10),
           SizedBox(

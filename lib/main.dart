@@ -87,7 +87,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const GameTitle(size: 60, center: true),
+                    const FittedBox(child: GameTitle(size: 60, center: true)),
                     const SizedBox(height: 30),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
@@ -103,7 +103,8 @@ class _SplashScreenState extends State<SplashScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text('Hold your phone in landscape · Tilt to steer',
+                    const Text('Hold your phone upright · Tilt left/right to steer\nTip: turn on rotation lock',
+                        textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.white70, shadows: [Shadow(blurRadius: 6)])),
                   ],
                 ),

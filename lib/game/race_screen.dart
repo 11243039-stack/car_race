@@ -38,7 +38,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
   final Set<int> _brakePointers = {};
   bool _paused = false;
-  bool _portrait = false;
   bool _hasTilt = false;
   double _finishDelay = 0;
   bool _popped = false;
@@ -69,7 +68,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   void _tick(Duration elapsed) {
     final dt = ((elapsed - _last).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _last = elapsed;
-    if (_paused || _portrait) return;
+    if (_paused) return;
 
     _readInput(dt);
     sim.step(dt);
@@ -127,8 +126,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    _portrait = size.height > size.width;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -146,7 +143,6 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               ),
             ),
           ),
-          if (_portrait) const _RotateOverlay(),
           if (_paused) _pauseOverlay(),
         ],
       ),
@@ -397,34 +393,6 @@ TextStyle _hudText(double size, FontWeight w, {Color color = Colors.white}) => T
       height: 1.05,
       shadows: const [Shadow(blurRadius: 4, color: Colors.black)],
     );
-
-class _RotateOverlay extends StatelessWidget {
-  const _RotateOverlay();
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned.fill(
-      child: Container(
-        color: const Color(0xEE101418),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.all(30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Transform.rotate(angle: math.pi / 2, child: const Icon(Icons.stay_current_portrait, size: 80, color: Colors.white)),
-            const SizedBox(height: 16),
-            const Text(
-              'Please rotate your phone to landscape\n(and turn off rotation lock)',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 
 /// Arc speedometer; the inner ring shows the nitro gauge.
 class SpeedGaugePainter extends CustomPainter {
