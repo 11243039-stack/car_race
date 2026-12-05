@@ -60,6 +60,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   int? _shakes;
   int? _flicks;
   bool _flickHold = false;
+  int? _hideSeen;
   double _flickTime = 0;
   double _finishDelay = 0;
   bool _popped = false;
@@ -97,6 +98,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   void _tick(Duration elapsed) {
     final dt = ((elapsed - _last).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _last = elapsed;
+    // Left the game (home button, call, lock screen): pause the race.
+    final hidden = Browser.hideCount();
+    if (_hideSeen != null && hidden != _hideSeen && !widget.autopilot && !sim.finished && !_paused) {
+      setState(() => _paused = true);
+    }
+    _hideSeen = hidden;
     if (_paused || _portrait) {
       Sound.stop();
       return;

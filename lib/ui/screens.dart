@@ -28,11 +28,19 @@ int careerPrize(int pos, int trackIndex, CarClass c) =>
 
 int driftBonus(int drift) => drift ~/ 8;
 
-Future<RaceResult?> runRace(BuildContext context, RaceConfig config) {
-  return Navigator.of(context).push<RaceResult>(
+Future<RaceResult?> runRace(BuildContext context, RaceConfig config) async {
+  final result = await Navigator.of(context).push<RaceResult>(
     MaterialPageRoute(builder: (_) => RaceScreen(config: config)),
   );
+  if (result != null) {
+    _lastRecord = Game.profile.recordLap(config.track.id, result.bestLap);
+    Game.save();
+  }
+  return result;
 }
+
+/// Whether the race that just finished set a new lap record.
+bool _lastRecord = false;
 
 /// Shown after unlock-relevant events.
 Future<void> checkUnlockStory(BuildContext context) async {
@@ -306,6 +314,9 @@ class TrackCard extends StatelessWidget {
                         style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
                     Text('Surface: ${track.surface.label} · Difficulty: ${track.difficulty}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
                     Text(track.feature, style: const TextStyle(color: Colors.white54, fontSize: 13)),
+                    if (Game.profile.bestLaps[track.id] != null)
+                      Text('Lap record: ${formatTime(Game.profile.bestLaps[track.id])}',
+                          style: const TextStyle(color: Color(0xFFFFC94D), fontSize: 13, fontWeight: FontWeight.w700)),
                   ],
                 ),
               ),
@@ -561,7 +572,21 @@ class ResultsScreen extends StatelessWidget {
       children: [
         Text('Position ${result.playerPosition}', style: const TextStyle(color: Color(0xFFFFC94D), fontSize: 40, fontWeight: FontWeight.w900)),
         Text('Drift Score: ${result.driftScore}', style: const TextStyle(color: Colors.white, fontSize: 18)),
-        Text('Best lap: ${formatTime(result.bestLap)}', style: const TextStyle(color: Colors.white70)),
+        Row(
+          children: [
+            Text('Best lap: ${formatTime(result.bestLap)}', style: const TextStyle(color: Colors.white70)),
+            const SizedBox(width: 8),
+            if (_lastRecord)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(color: const Color(0xFF7CFF8A), borderRadius: BorderRadius.circular(8)),
+                child: const Text('NEW RECORD!', style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w900)),
+              )
+            else if (Game.profile.bestLaps[result.track.id] != null)
+              Text('Record: ${formatTime(Game.profile.bestLaps[result.track.id])}',
+                  style: const TextStyle(color: Colors.white54, fontSize: 13)),
+          ],
+        ),
         if (extra != null) ...[const SizedBox(height: 6), Text(extra!, style: const TextStyle(color: Color(0xFF7CFF8A), fontSize: 16))],
         const SizedBox(height: 12),
         for (final l in lines)

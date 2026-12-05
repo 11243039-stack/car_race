@@ -21,6 +21,9 @@ external void _toggleFullscreen();
 @JS('keepAwake')
 external void _keepAwake(bool on);
 
+@JS('getHideCount')
+external double _getHideCount();
+
 class FullscreenInfo {
   const FullscreenInfo(this.supported, this.active, this.standalone);
   final bool supported;
@@ -87,6 +90,15 @@ class Browser {
       return FullscreenInfo(v[0] > 0, v[1] > 0, v[2] > 0);
     } catch (_) {
       return const FullscreenInfo(false, false, false);
+    }
+  }
+
+  /// Times the page was hidden or lost focus (changes = pause the race).
+  static int hideCount() {
+    try {
+      return _getHideCount().round();
+    } catch (_) {
+      return 0;
     }
   }
 

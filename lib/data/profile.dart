@@ -11,6 +11,18 @@ class Profile {
 
   /// Best Championship finish per class ('c', 'b'); missing = never finished.
   Map<String, int> bestChampionship = {};
+
+  /// Best lap time (seconds) per track id.
+  Map<String, double> bestLaps = {};
+
+  /// Saves [lap] if it beats the record for [trackId]. True = new record.
+  bool recordLap(String trackId, double? lap) {
+    if (lap == null) return false;
+    final old = bestLaps[trackId];
+    if (old != null && old <= lap) return false;
+    bestLaps[trackId] = lap;
+    return true;
+  }
   Set<String> seenStory = {};
   bool invertSteer = false;
 
@@ -56,6 +68,7 @@ class Profile {
         'selected': selected,
         'upgrades': upgrades.map((car, lv) => MapEntry(car, lv.map((u, v) => MapEntry(u.name, v)))),
         'bestChampionship': bestChampionship,
+        'bestLaps': bestLaps,
         'seenStory': seenStory.toList(),
         'invertSteer': invertSteer,
         'controlsVersion': 2,
@@ -89,6 +102,8 @@ class Profile {
           ));
       p.bestChampionship = ((j['bestChampionship'] as Map<String, dynamic>?) ?? {})
           .map((k, v) => MapEntry(k, (v as num).toInt()));
+      p.bestLaps = ((j['bestLaps'] as Map<String, dynamic>?) ?? {})
+          .map((k, v) => MapEntry(k, (v as num).toDouble()));
       p.seenStory = {...((j['seenStory'] as List?)?.cast<String>() ?? [])};
       p.invertSteer = j['invertSteer'] as bool? ?? false;
       // Version 2 made tilt the default and retuned sensitivity, so older
