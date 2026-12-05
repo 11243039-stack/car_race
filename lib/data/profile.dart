@@ -47,6 +47,7 @@ class Profile {
   /// Garage showroom turns with the compass.
   bool compassGarage = true;
   bool soundOn = true;
+  bool musicOn = true;
   String engineSound = 'auto';
   double sensitivity = 1.0;
 
@@ -80,6 +81,7 @@ class Profile {
         'flickDrift': flickDrift,
         'compassGarage': compassGarage,
         'soundOn': soundOn,
+        'musicOn': musicOn,
         'engineSound': engineSound,
         'sensitivity': sensitivity,
       };
@@ -117,6 +119,7 @@ class Profile {
       p.flickDrift = j['flickDrift'] as bool? ?? true;
       p.compassGarage = j['compassGarage'] as bool? ?? true;
       p.soundOn = j['soundOn'] as bool? ?? true;
+      p.musicOn = j['musicOn'] as bool? ?? true;
       p.engineSound = j['engineSound'] as String? ?? 'auto';
       p.sensitivity = v2 ? (j['sensitivity'] as num?)?.toDouble() ?? 1.0 : 1.0;
     } catch (_) {

@@ -25,6 +25,12 @@ external void _setEngine(String name);
 @JS('sfx.preview')
 external void _preview(String name);
 
+@JS('sfx.setMusic')
+external void _setMusic(bool on);
+
+@JS('sfx.musicVolume')
+external void _musicVolume(double v);
+
 /// Thin wrapper over the synthesised sound effects. Every call is safe to make
 /// even when audio is unavailable.
 class Sound {
@@ -63,6 +69,15 @@ class Sound {
   }
 
   static void setEngine(String name) => _safe(() => _setEngine(name));
+
+  /// Background music on/off (starts on the first tap).
+  static void setMusic(bool on) => _safe(() => _setMusic(on));
+
+  static const menuMusic = 0.5;
+  static const raceMusic = 0.28;
+
+  /// Music volume 0..1 (fades).
+  static void musicVolume(double v) => _safe(() => _musicVolume(v));
 
   /// Revs the given engine voice once (call from a tap).
   static void preview(String name) => _safe(() => _preview(name));

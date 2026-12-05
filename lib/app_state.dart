@@ -20,6 +20,7 @@ class Game {
     final keepFlick = profile.flickDrift;
     final keepCompass = profile.compassGarage;
     final keepSound = profile.soundOn;
+    final keepMusic = profile.musicOn;
     final keepEngine = profile.engineSound;
     profile = Profile()
       ..invertSteer = keepInvert
@@ -32,6 +33,7 @@ class Game {
       ..flickDrift = keepFlick
       ..compassGarage = keepCompass
       ..soundOn = keepSound
+      ..musicOn = keepMusic
       ..engineSound = keepEngine;
     save();
   }

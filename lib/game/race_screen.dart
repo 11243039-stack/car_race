@@ -69,7 +69,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     Sound.setEngine(Sound.resolveEngine(Game.profile.engineSound, widget.config.playerCar.id));
-    if (!widget.autopilot) Browser.keepAwake(true);
+    if (!widget.autopilot) {
+      Browser.keepAwake(true);
+      Sound.musicVolume(Sound.raceMusic);
+    }
     camera
       ..mode = widget.autopilot ? 'track' : Game.profile.cameraMode
       ..track = sim.track;
@@ -88,6 +91,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   @override
   void dispose() {
     Browser.keepAwake(false);
+    if (!widget.autopilot) Sound.musicVolume(Sound.menuMusic);
     Sound.stop();
     ticker.dispose();
     frame.dispose();

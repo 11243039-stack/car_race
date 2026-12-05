@@ -210,6 +210,46 @@
     // iOS only allows audio after a tap, so any tap unlocks it.
     window.sfx = (function() {
       var ctx = null, master = null, muted = false, eng = null, drift = null, noiseBuf = null;
+      // Background music: an <audio> element routed through Web Audio so its
+      // volume can be set on iOS (which ignores audio.volume).
+      var musicEl = null, musicGain = null, musicOn = true, musicLevel = 0.5;
+
+      function startMusic() {
+        if (!ctx || !musicOn || muted || document.hidden) return;
+        if (!musicEl) {
+          musicEl = new Audio('music/race_music.mp3');
+          musicEl.loop = true;
+          musicEl.preload = 'auto';
+          try {
+            var src = ctx.createMediaElementSource(musicEl);
+            musicGain = ctx.createGain();
+            musicGain.gain.value = musicLevel;
+            src.connect(musicGain);
+            musicGain.connect(master);
+          } catch (e) {
+            musicGain = null;
+            musicEl.volume = musicLevel;
+          }
+        }
+        if (musicEl.paused) {
+          var p = musicEl.play();
+          if (p && p.catch) p.catch(function() {});
+        }
+      }
+
+      function pauseMusic() { if (musicEl) musicEl.pause(); }
+
+      function setMusic(on) {
+        musicOn = !!on;
+        if (musicOn) startMusic(); else pauseMusic();
+      }
+
+      // 0..1; quieter during races so the engine and effects stay clear.
+      function musicVolume(v) {
+        musicLevel = v;
+        if (musicGain && ctx) musicGain.gain.setTargetAtTime(v, ctx.currentTime, 0.4);
+        else if (musicEl) musicEl.volume = v;
+      }
 
       function unlock() {
         try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
@@ -229,6 +269,7 @@
           b.start(0);
         }
         if (ctx.state === 'suspended') ctx.resume();
+        startMusic();
       }
 
       // Engine voices. base/range: pitch in Hz; m2: second oscillator pitch
@@ -374,15 +415,16 @@
       function setMuted(m) {
         muted = !!m;
         if (master) master.gain.value = muted ? 0 : 0.8;
+        if (muted) pauseMusic(); else startMusic();
       }
 
       document.addEventListener('visibilitychange', function() {
         if (!ctx) return;
-        if (document.hidden) { stop(); ctx.suspend(); } else { ctx.resume(); }
+        if (document.hidden) { stop(); pauseMusic(); ctx.suspend(); } else { ctx.resume(); startMusic(); }
       });
       document.addEventListener('touchend', unlock, true);
       document.addEventListener('click', unlock, true);
-      return { unlock: unlock, engine: engine, skid: skid, play: play, stop: stop, setMuted: setMuted, setEngine: setEngine, preview: preview };
+      return { unlock: unlock, engine: engine, skid: skid, play: play, stop: stop, setMuted: setMuted, setEngine: setEngine, preview: preview, setMusic: setMusic, musicVolume: musicVolume };
     })();
 
     // Remove any old service worker so updates show up straight away.

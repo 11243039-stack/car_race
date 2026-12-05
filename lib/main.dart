@@ -15,6 +15,7 @@ import 'ui/tutorial.dart';
 void main() {
   Game.load();
   Sound.setMuted(!Game.profile.soundOn);
+  Sound.setMusic(Game.profile.musicOn);
   runApp(const CircuitRushApp());
 }
 

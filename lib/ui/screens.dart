@@ -992,6 +992,17 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
               Game.save();
             },
           ),
+          SwitchListTile(
+            title: const Text('Music', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('"Car Racing Automotive Music" by vaitsez (Pixabay)', style: TextStyle(color: Colors.white54)),
+            value: p.musicOn,
+            onChanged: (v) {
+              setState(() => p.musicOn = v);
+              Sound.unlock();
+              Sound.setMusic(v);
+              Game.save();
+            },
+          ),
           ListTile(
             title: const Text('Engine sound', style: TextStyle(color: Colors.white)),
             subtitle: Padding(
