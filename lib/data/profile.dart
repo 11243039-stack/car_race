@@ -25,6 +25,15 @@ class Profile {
 
   /// Car eases back to the road direction when the phone is level.
   bool steerAssist = true;
+
+  /// Shake the phone to fire Nitro.
+  bool shakeNitro = true;
+
+  /// While turning, flick the top edge toward you to start a drift.
+  bool flickDrift = true;
+
+  /// Garage showroom turns with the compass.
+  bool compassGarage = true;
   bool soundOn = true;
   String engineSound = 'auto';
   double sensitivity = 1.0;
@@ -54,6 +63,9 @@ class Profile {
         'buttonControl': buttonControl,
         'cameraMode': cameraMode,
         'steerAssist': steerAssist,
+        'shakeNitro': shakeNitro,
+        'flickDrift': flickDrift,
+        'compassGarage': compassGarage,
         'soundOn': soundOn,
         'engineSound': engineSound,
         'sensitivity': sensitivity,
@@ -86,6 +98,9 @@ class Profile {
       p.buttonControl = v2 ? j['buttonControl'] as bool? ?? false : false;
       p.cameraMode = j['cameraMode'] as String? ?? 'track';
       p.steerAssist = j['steerAssist'] as bool? ?? true;
+      p.shakeNitro = j['shakeNitro'] as bool? ?? true;
+      p.flickDrift = j['flickDrift'] as bool? ?? true;
+      p.compassGarage = j['compassGarage'] as bool? ?? true;
       p.soundOn = j['soundOn'] as bool? ?? true;
       p.engineSound = j['engineSound'] as String? ?? 'auto';
       p.sensitivity = v2 ? (j['sensitivity'] as num?)?.toDouble() ?? 1.0 : 1.0;

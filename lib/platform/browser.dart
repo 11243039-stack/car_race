@@ -18,6 +18,9 @@ external JSArray<JSNumber> _fsInfo();
 @JS('toggleFullscreen')
 external void _toggleFullscreen();
 
+@JS('keepAwake')
+external void _keepAwake(bool on);
+
 class FullscreenInfo {
   const FullscreenInfo(this.supported, this.active, this.standalone);
   final bool supported;
@@ -28,7 +31,8 @@ class FullscreenInfo {
 }
 
 class TiltReading {
-  const TiltReading(this.x, this.y, this.z, this.angle, this.count);
+  const TiltReading(this.x, this.y, this.z, this.angle, this.count,
+      {this.shakes = 0, this.flicks = 0, this.heading = -1, this.headingCount = 0});
   final double x;
   final double y;
   final double z;
@@ -38,6 +42,18 @@ class TiltReading {
 
   /// Number of motion events received so far (0 = no sensor).
   final int count;
+
+  /// Shakes detected so far (accelerometer).
+  final int shakes;
+
+  /// Quick flicks of the top edge detected so far (gyroscope).
+  final int flicks;
+
+  /// Compass heading in degrees, or -1 when unknown.
+  final double heading;
+
+  /// Number of compass readings received (0 = no compass).
+  final int headingCount;
 }
 
 class Browser {
@@ -58,7 +74,8 @@ class Browser {
   static TiltReading readTilt() {
     try {
       final v = _readTilt().toDart.map((n) => n.toDartDouble).toList();
-      return TiltReading(v[0], v[1], v[2], v[3], v[4].round());
+      return TiltReading(v[0], v[1], v[2], v[3], v[4].round(),
+          shakes: v[5].round(), flicks: v[6].round(), heading: v[7], headingCount: v[8].round());
     } catch (_) {
       return const TiltReading(0, 0, 0, 0, 0);
     }
@@ -71,6 +88,13 @@ class Browser {
     } catch (_) {
       return const FullscreenInfo(false, false, false);
     }
+  }
+
+  /// Keep the screen from dimming (during a race).
+  static void keepAwake(bool on) {
+    try {
+      _keepAwake(on);
+    } catch (_) {}
   }
 
   /// Must be called from a tap.

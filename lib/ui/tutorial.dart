@@ -52,6 +52,7 @@ const _pages = [
     'BRAKE / DRIFT button, right thumb:',
     '•  hold it while turning = drift (slide through the corner)',
     '•  hold it while going straight = brake',
+    'Or flick: while turning, quickly tip the top edge of the phone toward you to start a drift.',
   ]),
   _Page('Drift Score and Combo', [
     'Long, smooth drifts score points.',
@@ -62,11 +63,12 @@ const _pages = [
   _Page('Nitro', [
     'Drifting fills the Nitro gauge.',
     'Blue pickups on the track add more.',
-    'Tap NITRO (left thumb) for a burst of speed: best on straights.',
+    'Tap NITRO (left thumb) or shake the phone for a burst of speed: best on straights.',
   ]),
   _Page('Make it yours', [
     'Pause (top-right) → Softer / Sharper to tune the tilt mid-race.',
-    'SETTINGS: left/right steering buttons, steering assist, camera, engine sound.',
+    'SETTINGS: left/right steering buttons, steering assist, shake and flick, camera, engine sound.',
+    'Garage: turn around with the phone to see your car from every side (compass).',
     'Beat the champion of the top class to finish your Career.',
   ]),
 ];

@@ -894,19 +894,26 @@ class TrackPreviewPainter extends CustomPainter {
 
 /// Big car picture for the garage.
 class CarPreviewPainter extends CustomPainter {
-  CarPreviewPainter(this.spec);
+  CarPreviewPainter(this.spec, {this.angle});
   final CarSpec spec;
+
+  /// Turn the car by this angle (radians); null = side-on, as big as fits.
+  final double? angle;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = math.min(size.width / (spec.length + 30), size.height / (spec.width + 20));
+    final a = angle;
+    final scale = a == null
+        ? math.min(size.width / (spec.length + 30), size.height / (spec.width + 20))
+        : math.min(size.width, size.height) / (spec.length + 16);
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2);
+    if (a != null) canvas.rotate(a);
     canvas.scale(scale);
     paintCar(canvas, spec, headlights: false);
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant CarPreviewPainter oldDelegate) => oldDelegate.spec != spec;
+  bool shouldRepaint(covariant CarPreviewPainter oldDelegate) => oldDelegate.spec != spec || oldDelegate.angle != angle;
 }

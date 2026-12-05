@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -686,7 +688,7 @@ class _GarageScreenState extends State<GarageScreen> {
               Positioned.fill(
                 child: Padding(
                   padding: const EdgeInsets.all(14),
-                  child: CustomPaint(painter: CarPreviewPainter(car)),
+                  child: _CompassCar(car: car),
                 ),
               ),
               Positioned(
@@ -1024,6 +1026,36 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
               Game.save();
             },
           ),
+          SwitchListTile(
+            title: const Text('Shake for Nitro', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('Give the phone a quick shake to fire Nitro (same as the NITRO button).',
+                style: TextStyle(color: Colors.white54)),
+            value: p.shakeNitro,
+            onChanged: (v) {
+              setState(() => p.shakeNitro = v);
+              Game.save();
+            },
+          ),
+          SwitchListTile(
+            title: const Text('Flick to drift', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('While turning, quickly tip the top edge of the phone toward you. The drift lasts while you keep turning.',
+                style: TextStyle(color: Colors.white54)),
+            value: p.flickDrift,
+            onChanged: (v) {
+              setState(() => p.flickDrift = v);
+              Game.save();
+            },
+          ),
+          SwitchListTile(
+            title: const Text('Compass showroom', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('In the Garage, turn around to look at the car from every side.',
+                style: TextStyle(color: Colors.white54)),
+            value: p.compassGarage,
+            onChanged: (v) {
+              setState(() => p.compassGarage = v);
+              Game.save();
+            },
+          ),
           ListTile(
             title: const Text('Camera', style: TextStyle(color: Colors.white)),
             subtitle: Padding(
@@ -1113,3 +1145,63 @@ String _engineLabel(String e) => const {
       'electric': 'Electric',
       'retro': 'Retro 8-bit',
     }[e] ?? e;
+
+/// Showroom car that turns as the player turns around (compass).
+class _CompassCar extends StatefulWidget {
+  const _CompassCar({required this.car});
+  final CarSpec car;
+
+  @override
+  State<_CompassCar> createState() => _CompassCarState();
+}
+
+class _CompassCarState extends State<_CompassCar> with SingleTickerProviderStateMixin {
+  late final Ticker ticker;
+  double? _start;
+  double angle = 0;
+  bool active = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ticker = createTicker((_) {
+      final r = Browser.readTilt();
+      final on = Game.profile.compassGarage && r.headingCount > 0 && r.heading >= 0;
+      if (!on) {
+        if (active) setState(() => active = false);
+        return;
+      }
+      _start ??= r.heading;
+      // Walking around the car clockwise shows it turning the other way.
+      final target = -(r.heading - _start!) * math.pi / 180;
+      final next = angle + wrapAngle(target - angle) * 0.15;
+      if (!active || (next - angle).abs() > 0.002) {
+        setState(() {
+          active = true;
+          angle = next;
+        });
+      }
+    })
+      ..start();
+  }
+
+  @override
+  void dispose() {
+    ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(child: CustomPaint(painter: CarPreviewPainter(widget.car, angle: active ? angle : null))),
+        if (active)
+          const Align(
+            alignment: Alignment.bottomRight,
+            child: Text('Turn around to see every side', style: TextStyle(color: Colors.white60, fontSize: 11)),
+          ),
+      ],
+    );
+  }
+}

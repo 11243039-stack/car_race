@@ -25,7 +25,7 @@
 <body>
   <script>
     // Motion sensor bridge used by lib/platform/browser.dart.
-    window.tilt = { x: 0, y: 0, z: 0, count: 0 };
+    window.tilt = { x: 0, y: 0, z: 0, count: 0, shakes: 0, flicks: 0, heading: -1, hcount: 0 };
 
     // Asks iOS Safari for motion permission. If Safari refuses because the
     // call was not seen as a user gesture, waits for the next real tap and
@@ -35,12 +35,22 @@
           typeof DeviceMotionEvent.requestPermission !== 'function') {
         return Promise.resolve('not_needed');
       }
-      return DeviceMotionEvent.requestPermission().catch(function() {
+      // Motion and orientation (compass) share one iOS prompt; ask for both
+      // inside the same tap.
+      function askBoth() {
+        var p = DeviceMotionEvent.requestPermission();
+        if (typeof DeviceOrientationEvent !== 'undefined' &&
+            typeof DeviceOrientationEvent.requestPermission === 'function') {
+          DeviceOrientationEvent.requestPermission().catch(function() {});
+        }
+        return p;
+      }
+      return askBoth().catch(function() {
         return new Promise(function(resolve) {
           function onTap() {
             document.removeEventListener('touchend', onTap, true);
             document.removeEventListener('click', onTap, true);
-            DeviceMotionEvent.requestPermission()
+            askBoth()
               .then(resolve)
               .catch(function(e2) { resolve('error: ' + e2); });
           }
@@ -54,15 +64,80 @@
     window.startTilt = function() {
       if (window._tiltOn) return;
       window._tiltOn = true;
+      var t = window.tilt, peaks = [], lastPeak = 0, shakeUntil = 0, flickAt = 0, lastFlick = 0;
       window.addEventListener('devicemotion', function(e) {
         var a = e.accelerationIncludingGravity;
         if (!a || a.x == null) return;
-        window.tilt.x = a.x;
-        window.tilt.y = a.y;
-        window.tilt.z = a.z;
-        window.tilt.count++;
+        t.x = a.x;
+        t.y = a.y;
+        t.z = a.z;
+        t.count++;
+        var now = Date.now();
+
+        // Shake: three strong jolts within 0.8 s (gravity removed).
+        var l = e.acceleration, m;
+        if (l && l.x != null) {
+          m = Math.sqrt(l.x * l.x + l.y * l.y + l.z * l.z);
+        } else {
+          m = Math.abs(Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - 9.81);
+        }
+        if (m > 12 && now - lastPeak > 90) { lastPeak = now; peaks.push(now); }
+        while (peaks.length && now - peaks[0] > 800) peaks.shift();
+        if (peaks.length >= 3 && now > shakeUntil) {
+          t.shakes++;
+          shakeUntil = now + 1200;
+          peaks = [];
+          flickAt = 0;
+        }
+
+        // Flick: a quick tip of the top edge (rotation about the screen's
+        // horizontal axis, which barely changes the steering angle).
+        // Confirmed after 0.22 s if it did not turn into a shake.
+        var r = e.rotationRate;
+        if (r && r.gamma != null && Math.abs(r.gamma) > 280 && !flickAt &&
+            now > shakeUntil && now - lastFlick > 700) {
+          flickAt = now;
+        }
+        if (flickAt && now - flickAt > 220) {
+          var jolts = peaks.filter(function(p) { return p >= flickAt - 100; }).length;
+          if (jolts < 2 && now > shakeUntil) { t.flicks++; lastFlick = now; }
+          flickAt = 0;
+        }
       });
+
+      // Compass heading (degrees) for the Garage showroom.
+      function onOrientation(e) {
+        var h = null;
+        if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+        else if (e.absolute && e.alpha != null) h = 360 - e.alpha;
+        if (h == null || isNaN(h)) return;
+        t.heading = h;
+        t.hcount++;
+      }
+      window.addEventListener('deviceorientation', onOrientation);
+      window.addEventListener('deviceorientationabsolute', onOrientation);
     };
+
+    // Keep the screen on during a race: with tilt steering nobody touches
+    // the screen, and iOS would dim and lock it.
+    window.keepAwake = (function() {
+      var want = false, lock = null;
+      function get() {
+        if (!want || lock || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+        navigator.wakeLock.request('screen').then(function(l) {
+          lock = l;
+          l.addEventListener('release', function() { lock = null; });
+        }).catch(function() {});
+      }
+      document.addEventListener('visibilitychange', get);
+      document.addEventListener('touchend', get, true);
+      document.addEventListener('click', get, true);
+      return function(on) {
+        want = !!on;
+        if (want) get();
+        else if (lock) { lock.release().catch(function() {}); lock = null; }
+      };
+    })();
 
     window.readTilt = function() {
       var angle = 0;
@@ -73,7 +148,7 @@
         if (angle === 270) angle = -90;
       }
       var t = window.tilt;
-      return [t.x, t.y, t.z, angle, t.count];
+      return [t.x, t.y, t.z, angle, t.count, t.shakes, t.flicks, t.heading, t.hcount];
     };
 
     // Full screen. iPhone Safari has no full-screen API for pages, so there

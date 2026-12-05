@@ -55,6 +55,12 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   double _lastCrash = -1;
   bool _paused = false;
   bool _hasTilt = false;
+
+  // Gesture counters from the sensors (null until the first reading).
+  int? _shakes;
+  int? _flicks;
+  bool _flickHold = false;
+  double _flickTime = 0;
   double _finishDelay = 0;
   bool _popped = false;
 
@@ -62,6 +68,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     Sound.setEngine(Sound.resolveEngine(Game.profile.engineSound, widget.config.playerCar.id));
+    if (!widget.autopilot) Browser.keepAwake(true);
     camera
       ..mode = widget.autopilot ? 'track' : Game.profile.cameraMode
       ..track = sim.track;
@@ -79,6 +86,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    Browser.keepAwake(false);
     Sound.stop();
     ticker.dispose();
     frame.dispose();
@@ -190,8 +198,25 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     _buttonSteer += (target - _buttonSteer).clamp(-rate * dt, rate * dt);
     if (left || right || _buttonSteer.abs() > 0.01) steer = _buttonSteer;
 
+    // Sensor gestures: shake = Nitro; flick while turning = drift (acts like
+    // holding BRAKE/DRIFT for as long as the drift and the turn last).
+    final prof = Game.profile;
+    if (_shakes != null && r.shakes > _shakes! && prof.shakeNitro && sim.started) p.nitroRequest = true;
+    _shakes = r.shakes;
+    if (_flicks != null && r.flicks > _flicks! && prof.flickDrift && sim.started && steer.abs() > 0.25) {
+      _flickHold = true;
+      _flickTime = 0;
+    }
+    _flicks = r.flicks;
+    if (_flickHold) {
+      _flickTime += dt;
+      final keep = _flickTime < 0.35 || (p.drifting && steer.abs() > 0.12 && _flickTime < 3.0);
+      if (!keep) _flickHold = false;
+    }
+
     p.steer = steer;
-    p.brake = _brakePointers.isNotEmpty ||
+    p.brake = _flickHold ||
+        _brakePointers.isNotEmpty ||
         keys.contains(LogicalKeyboardKey.space) ||
         keys.contains(LogicalKeyboardKey.arrowDown) ||
         keys.contains(LogicalKeyboardKey.keyS);
