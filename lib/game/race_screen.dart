@@ -60,6 +60,9 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     Sound.setEngine(Sound.resolveEngine(Game.profile.engineSound, widget.config.playerCar.id));
+    camera
+      ..mode = widget.autopilot ? 'track' : Game.profile.cameraMode
+      ..track = sim.track;
     // Demo only: ?skip=<seconds> fast-forwards the race (for screenshots).
     final skip = widget.autopilot ? double.tryParse(Uri.base.queryParameters['skip'] ?? '') : null;
     if (skip != null) {
@@ -169,14 +172,17 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       invert: Game.profile.invertSteer,
       sensitivity: Game.profile.sensitivity,
       dt: dt,
+      // Whatever angle the phone is held at during the countdown = straight.
+      calibrate: !sim.started,
     );
 
     if (!Game.profile.tiltControl || !_hasTilt) steer = 0;
 
     // On-screen buttons and keyboard: ramp in quickly, release faster.
     final keys = HardwareKeyboard.instance.logicalKeysPressed;
-    final left = _leftPointers.isNotEmpty || keys.contains(LogicalKeyboardKey.arrowLeft) || keys.contains(LogicalKeyboardKey.keyA);
-    final right = _rightPointers.isNotEmpty || keys.contains(LogicalKeyboardKey.arrowRight) || keys.contains(LogicalKeyboardKey.keyD);
+    final buttons = _showButtons;
+    final left = (buttons && _leftPointers.isNotEmpty) || keys.contains(LogicalKeyboardKey.arrowLeft) || keys.contains(LogicalKeyboardKey.keyA);
+    final right = (buttons && _rightPointers.isNotEmpty) || keys.contains(LogicalKeyboardKey.arrowRight) || keys.contains(LogicalKeyboardKey.keyD);
     final target = (right ? 1.0 : 0.0) - (left ? 1.0 : 0.0);
     final rate = target == 0 ? 10.0 : 6.0;
     _buttonSteer += (target - _buttonSteer).clamp(-rate * dt, rate * dt);
@@ -193,6 +199,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       p.nitroRequest = true;
     }
   }
+
+  /// ◀ ▶ buttons: when turned on in Settings, when tilt is off, or when the
+  /// device has no tilt sensor (e.g. a computer).
+  bool get _showButtons => Game.profile.buttonControl || !Game.profile.tiltControl || !_hasTilt;
 
   void _quit() {
     if (_popped) return;
@@ -341,7 +351,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           ),
         ),
         // Steering buttons (left thumb).
-        Positioned(
+        if (_showButtons)
+          Positioned(
             left: 16,
             bottom: 16,
             child: Row(
@@ -352,9 +363,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               ],
             ),
           ),
-        // Nitro button (right thumb, beside brake).
+        // Nitro button: beside brake when the steering buttons are shown,
+        // otherwise bottom-left as in the design document.
         Positioned(
-          right: 136,
+          right: _showButtons ? 136 : null,
+          left: _showButtons ? null : 16,
           bottom: 16,
           child: Listener(
             onPointerDown: (_) => p.nitroRequest = true,
@@ -396,6 +409,20 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               ],
             )),
           ),
+        if (Game.profile.tiltControl && _hasTilt && !sim.started)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 64,
+            child: IgnorePointer(
+              child: Center(
+                child: _panel(Text(
+                  'Hold the phone the way you like: that angle = straight ahead',
+                  style: _hudText(13, FontWeight.w600),
+                )),
+              ),
+            ),
+          ),
         if (Game.profile.tiltControl && !_hasTilt && sim.time < 8)
           Positioned(
             left: 0,
@@ -404,7 +431,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             child: IgnorePointer(
               child: Center(
                 child: _panel(Text(
-                  'No tilt sensor: use the ◀ ▶ buttons (Settings → Steering)',
+                  'No tilt sensor found: steer with the ◀ ▶ buttons',
                   style: _hudText(13, FontWeight.w600),
                 )),
               ),

@@ -14,8 +14,14 @@ class Profile {
   Set<String> seenStory = {};
   bool invertSteer = false;
 
-  /// false = on-screen ◀ ▶ buttons (default), true = tilt the phone.
-  bool tiltControl = false;
+  /// Steer by tilting the phone (the designed control, on by default).
+  bool tiltControl = true;
+
+  /// Show on-screen ◀ ▶ steering buttons (off by default; Settings).
+  bool buttonControl = false;
+
+  /// Camera turning: 'track' (default), 'car' or 'fixed'.
+  String cameraMode = 'track';
   bool soundOn = true;
   String engineSound = 'auto';
   double sensitivity = 1.0;
@@ -40,7 +46,10 @@ class Profile {
         'bestChampionship': bestChampionship,
         'seenStory': seenStory.toList(),
         'invertSteer': invertSteer,
+        'controlsVersion': 2,
         'tiltControl': tiltControl,
+        'buttonControl': buttonControl,
+        'cameraMode': cameraMode,
         'soundOn': soundOn,
         'engineSound': engineSound,
         'sensitivity': sensitivity,
@@ -66,10 +75,15 @@ class Profile {
           .map((k, v) => MapEntry(k, (v as num).toInt()));
       p.seenStory = {...((j['seenStory'] as List?)?.cast<String>() ?? [])};
       p.invertSteer = j['invertSteer'] as bool? ?? false;
-      p.tiltControl = j['tiltControl'] as bool? ?? false;
+      // Version 2 made tilt the default and retuned sensitivity, so older
+      // saves take the new control defaults.
+      final v2 = ((j['controlsVersion'] as num?) ?? 1) >= 2;
+      p.tiltControl = v2 ? j['tiltControl'] as bool? ?? true : true;
+      p.buttonControl = v2 ? j['buttonControl'] as bool? ?? false : false;
+      p.cameraMode = j['cameraMode'] as String? ?? 'track';
       p.soundOn = j['soundOn'] as bool? ?? true;
       p.engineSound = j['engineSound'] as String? ?? 'auto';
-      p.sensitivity = (j['sensitivity'] as num?)?.toDouble() ?? 1.0;
+      p.sensitivity = v2 ? (j['sensitivity'] as num?)?.toDouble() ?? 1.0 : 1.0;
     } catch (_) {
       return Profile();
     }

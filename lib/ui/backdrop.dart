@@ -48,7 +48,10 @@ class _RaceBackdropState extends State<RaceBackdrop> with SingleTickerProviderSt
       sim.step(1 / 60);
     }
     picture = buildTrackPicture(sim.track);
-    camera = RaceCamera()..follow(sim.player, 0, snap: true);
+    camera = RaceCamera()
+      ..mode = 'track'
+      ..track = sim.track
+      ..follow(sim.player, 0, snap: true);
     effects = Effects();
   }
 

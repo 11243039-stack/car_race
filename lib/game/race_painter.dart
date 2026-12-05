@@ -14,15 +14,37 @@ class RaceCamera {
   double angle = 0;
   double zoom = 1;
 
+  /// How the view turns: 'track' follows the road direction slowly (does not
+  /// spin when the car slides or wobbles), 'car' turns with the car,
+  /// 'fixed' never turns (map view).
+  String mode = 'car';
+  TrackGeometry? track;
+
+  double _target(RaceCar car) {
+    final t = track;
+    if (mode == 'fixed') return -math.pi / 2;
+    if (mode != 'track' || t == null) return car.heading;
+    // Average road direction over the next ~100 units.
+    var dx = 0.0, dy = 0.0;
+    final n = t.tangent.length;
+    for (var k = 0; k < 14; k++) {
+      final v = t.tangent[(car.idx + k) % n];
+      dx += v.dx;
+      dy += v.dy;
+    }
+    return math.atan2(dy, dx);
+  }
+
   void follow(RaceCar car, double dt, {bool snap = false}) {
+    final target = _target(car);
     if (snap) {
       pos = car.pos;
-      angle = car.heading;
+      angle = target;
       return;
     }
     pos = car.pos;
-    final k = math.min(1.0, dt * 4.5);
-    angle = wrapAngle(angle + wrapAngle(car.heading - angle) * k);
+    final k = math.min(1.0, dt * (mode == 'track' ? 1.8 : 4.5));
+    angle = wrapAngle(angle + wrapAngle(target - angle) * k);
     final speedRatio = (car.speed / car.stats.maxSpeed).clamp(0.0, 1.4);
     final targetZoom = 1.0 - 0.18 * speedRatio;
     zoom += (targetZoom - zoom) * math.min(1.0, dt * 2);

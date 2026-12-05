@@ -106,7 +106,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text('Turn your phone sideways (landscape)\n◀ ▶ to steer · hold BRAKE while turning to drift',
+                    const Text('Turn your phone sideways (landscape)\ntilt the phone to steer · hold BRAKE while turning to drift',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.white70, shadows: [Shadow(blurRadius: 6)])),
                   ],

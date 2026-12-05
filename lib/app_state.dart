@@ -13,12 +13,16 @@ class Game {
     final keepInvert = profile.invertSteer;
     final keepSens = profile.sensitivity;
     final keepTilt = profile.tiltControl;
+    final keepButtons = profile.buttonControl;
+    final keepCamera = profile.cameraMode;
     final keepSound = profile.soundOn;
     final keepEngine = profile.engineSound;
     profile = Profile()
       ..invertSteer = keepInvert
       ..sensitivity = keepSens
       ..tiltControl = keepTilt
+      ..buttonControl = keepButtons
+      ..cameraMode = keepCamera
       ..soundOn = keepSound
       ..engineSound = keepEngine;
     save();

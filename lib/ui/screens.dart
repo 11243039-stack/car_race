@@ -864,11 +864,13 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
   Duration _last = Duration.zero;
   TiltReading reading = const TiltReading(0, 0, 0, 0, 0);
   double steer = 0;
+  double _age = 0;
 
   void _tick(Duration e) {
     final dt = ((e - _last).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _last = e;
     reading = Browser.readTilt();
+    _age += dt;
     final p = Game.profile;
     steer = steering.update(
       x: reading.x,
@@ -878,6 +880,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
       invert: p.invertSteer,
       sensitivity: p.sensitivity,
       dt: dt,
+      calibrate: _age < 1.0,
     );
     setState(() {});
   }
@@ -896,8 +899,18 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          const Text('Tilt test (only used when Steering is set to Tilt): hold the phone sideways and tilt it like a steering wheel',
-              style: TextStyle(color: Colors.white, fontSize: 15)),
+          Row(
+            children: [
+              const Expanded(
+                child: Text('Tilt test: hold the phone sideways and turn it like a steering wheel',
+                    style: TextStyle(color: Colors.white, fontSize: 15)),
+              ),
+              TextButton(
+                onPressed: () => steering.recenter(),
+                child: const Text('Set straight here'),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
           SizedBox(
             height: 40,
@@ -921,7 +934,8 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
             reading.count == 0
                 ? 'No sensor data yet (on a computer, use the arrow keys)'
                 : 'Steer: ${steer >= 0 ? 'right' : 'left'} ${(steer.abs() * 100).round()}%  ·  '
-                    'x=${reading.x.toStringAsFixed(1)} y=${reading.y.toStringAsFixed(1)} z=${reading.z.toStringAsFixed(1)} rotation=${reading.angle.round()}°',
+                    'tilt ${steering.angleDeg.toStringAsFixed(0)}° (full turn at ${TiltSteering.fullLockAt(p.sensitivity).toStringAsFixed(0)}°)  ·  '
+                    'screen rotation=${reading.angle.round()}°',
             style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
           const SizedBox(height: 12),
@@ -962,13 +976,51 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
             ),
           ),
           SwitchListTile(
-            title: const Text('Also steer by tilting the phone', style: TextStyle(color: Colors.white)),
-            subtitle: const Text('Adds tilt steering. The ◀ ▶ buttons always work and take priority.', style: TextStyle(color: Colors.white54)),
+            title: const Text('Steer by tilting the phone', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('Straight ahead is set during the race countdown, so hold the phone however is comfortable.',
+                style: TextStyle(color: Colors.white54)),
             value: p.tiltControl,
             onChanged: (v) {
-              setState(() => p.tiltControl = v);
+              setState(() {
+                p.tiltControl = v;
+                if (!v) p.buttonControl = true; // always keep a way to steer
+              });
               Game.save();
             },
+          ),
+          SwitchListTile(
+            title: const Text('Show ◀ ▶ steering buttons', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('On-screen buttons for the left thumb. They take priority over tilt while pressed.',
+                style: TextStyle(color: Colors.white54)),
+            value: p.buttonControl,
+            onChanged: (v) {
+              setState(() {
+                p.buttonControl = v;
+                if (!v) p.tiltControl = true;
+              });
+              Game.save();
+            },
+          ),
+          ListTile(
+            title: const Text('Camera', style: TextStyle(color: Colors.white)),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final m in const [('track', 'Follow road (calm)'), ('car', 'Turn with car'), ('fixed', 'Fixed map')])
+                    ChoiceChip(
+                      label: Text(m.$2),
+                      selected: p.cameraMode == m.$1,
+                      onSelected: (_) {
+                        setState(() => p.cameraMode = m.$1);
+                        Game.save();
+                      },
+                    ),
+                ],
+              ),
+            ),
           ),
           SwitchListTile(
             title: const Text('Invert steering', style: TextStyle(color: Colors.white)),
@@ -980,7 +1032,9 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
             },
           ),
           ListTile(
-            title: Text('Tilt sensitivity: ${p.sensitivity.toStringAsFixed(1)}x', style: const TextStyle(color: Colors.white)),
+            title: Text(
+                'Tilt sensitivity: ${p.sensitivity.toStringAsFixed(1)}x (full turn at ${TiltSteering.fullLockAt(p.sensitivity).toStringAsFixed(0)}°)',
+                style: const TextStyle(color: Colors.white)),
             subtitle: Slider(
               value: p.sensitivity,
               min: 0.6,
@@ -994,7 +1048,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
           ),
           const SizedBox(height: 8),
           const Text(
-            'Controls: auto-accelerate · ◀ ▶ (left thumb) to steer · BRAKE/DRIFT and NITRO on the right · hold BRAKE while turning = drift, while straight = brake\n'
+            'Controls: auto-accelerate · tilt the phone to steer (or ◀ ▶ buttons) · BRAKE/DRIFT on the right, NITRO on the left · hold BRAKE while turning = drift, while straight = brake\n'
             'Keyboard: ← → steer, Space brake/drift, Shift Nitro',
             style: TextStyle(color: Colors.white70, height: 1.5),
           ),
