@@ -6,6 +6,7 @@ import 'data/tracks.dart';
 import 'game/race_screen.dart';
 import 'game/race_setup.dart';
 import 'platform/browser.dart';
+import 'ui/backdrop.dart';
 import 'ui/common.dart';
 import 'ui/screens.dart';
 
@@ -77,25 +78,38 @@ class _SplashScreenState extends State<SplashScreen> {
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _start,
-        child: SafeArea(
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('PROJECT', style: TextStyle(color: Colors.white54, fontSize: 18, letterSpacing: 8, fontWeight: FontWeight.w700)),
-                const Text('CIRCUIT RUSH',
-                    style: TextStyle(color: accent, fontSize: 54, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, height: 1)),
-                const SizedBox(height: 28),
-                Text(
-                  _status ?? 'Tap to start',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+        child: Stack(
+          children: [
+            const Positioned.fill(child: RaceBackdrop()),
+            Positioned.fill(child: Container(color: Colors.black.withValues(alpha: 0.55))),
+            SafeArea(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const GameTitle(size: 60, center: true),
+                    const SizedBox(height: 30),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        gradient: const LinearGradient(colors: [Color(0xFFFF7A1A), Color(0xFFFF2D55)]),
+                        boxShadow: const [BoxShadow(color: Color(0x88FF7A1A), blurRadius: 18)],
+                      ),
+                      child: Text(
+                        _status ?? 'TAP TO START',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 1),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text('Hold your phone in landscape · Tilt to steer',
+                        style: TextStyle(color: Colors.white70, shadows: [Shadow(blurRadius: 6)])),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                const Text('Hold your phone in landscape · Tilt to steer', style: TextStyle(color: Colors.white54)),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

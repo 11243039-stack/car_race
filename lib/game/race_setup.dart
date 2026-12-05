@@ -36,7 +36,7 @@ RaceSim buildRace(RaceConfig c) {
     // The player starts at the back of the grid.
     RaceCar(name: 'You', stats: computeStats(c.playerCar, c.playerLevels), isPlayer: true),
   ];
-  return RaceSim(track: TrackGeometry(c.track), laps: c.laps, cars: cars);
+  return RaceSim(track: TrackGeometry.of(c.track), laps: c.laps, cars: cars);
 }
 
 class ResultRow {

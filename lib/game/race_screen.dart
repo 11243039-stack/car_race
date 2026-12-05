@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../platform/browser.dart';
+import 'effects.dart';
 import 'race_painter.dart';
 import 'race_setup.dart';
 import 'race_sim.dart';
@@ -29,6 +30,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   late final RaceSim sim = buildRace(widget.config)..autopilot = widget.autopilot;
   late final ui.Picture trackPicture = buildTrackPicture(sim.track);
   final camera = RaceCamera();
+  final effects = Effects();
   final frame = ValueNotifier<int>(0);
   final tilt = TiltSteering();
   late final Ticker ticker;
@@ -71,6 +73,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
     _readInput(dt);
     sim.step(dt);
+    effects.update(dt, sim);
     camera.follow(sim.player, dt);
 
     if (sim.finished && !_popped) {
@@ -132,7 +135,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
         children: [
           Positioned.fill(
             child: CustomPaint(
-              painter: RacePainter(sim: sim, camera: camera, trackPicture: trackPicture, repaint: frame),
+              painter: RacePainter(sim: sim, camera: camera, trackPicture: trackPicture, effects: effects, repaint: frame),
             ),
           ),
           Positioned.fill(
@@ -232,40 +235,33 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-        // Speed and nitro gauge.
+        // Speedometer with nitro ring.
         Positioned(
-          bottom: 10,
+          bottom: 6,
           left: 0,
           right: 0,
           child: IgnorePointer(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('$kmh', style: _hudText(34, FontWeight.w900)),
-                Text('km/h', style: _hudText(12, FontWeight.w600)),
-                const SizedBox(height: 4),
-                Container(
-                  width: 180,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: Colors.black45,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.white54),
+            child: Center(
+              child: SizedBox(
+                width: 150,
+                height: 96,
+                child: CustomPaint(
+                  painter: SpeedGaugePainter(
+                    speed: (p.speed / (p.stats.maxSpeed * p.stats.nitroBoost)).clamp(0.0, 1.0),
+                    nitro: nitroFrac,
+                    nitroActive: p.nitroActive,
                   ),
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: nitroFrac,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: p.nitroActive ? Colors.white : const Color(0xFF4FD8FF),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 32),
+                    child: Column(
+                      children: [
+                        Text('$kmh', style: _hudText(30, FontWeight.w900)),
+                        Text('KM/H', style: _hudText(11, FontWeight.w700, color: Colors.white70)),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text('NITRO', style: _hudText(11, FontWeight.w700, color: const Color(0xFF4FD8FF))),
-              ],
+              ),
             ),
           ),
         ),
@@ -342,8 +338,15 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       height: d,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: color.withValues(alpha: enabled ? 0.28 + 0.25 * fill : 0.12),
+        gradient: RadialGradient(
+          center: const Alignment(-0.3, -0.4),
+          colors: [
+            Color.lerp(color, Colors.white, 0.35)!.withValues(alpha: enabled ? 0.55 + 0.3 * fill : 0.15),
+            color.withValues(alpha: enabled ? 0.35 + 0.3 * fill : 0.1),
+          ],
+        ),
         border: Border.all(color: Colors.white.withValues(alpha: enabled ? 0.85 : 0.3), width: 3),
+        boxShadow: enabled ? [BoxShadow(color: color.withValues(alpha: 0.35 + 0.3 * fill), blurRadius: 16)] : null,
       ),
       alignment: Alignment.center,
       child: Text(
@@ -382,7 +385,11 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
 Widget _panel(Widget child) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.42), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [Colors.black.withValues(alpha: 0.6), const Color(0xFF1B2A44).withValues(alpha: 0.45)]),
+        borderRadius: BorderRadius.circular(10),
+        border: const Border(left: BorderSide(color: Color(0xFFFF7A1A), width: 3)),
+      ),
       child: child,
     );
 
@@ -419,4 +426,64 @@ class _RotateOverlay extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Arc speedometer; the inner ring shows the nitro gauge.
+class SpeedGaugePainter extends CustomPainter {
+  SpeedGaugePainter({required this.speed, required this.nitro, required this.nitroActive});
+  final double speed;
+  final double nitro;
+  final bool nitroActive;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height * 0.72);
+    final r = size.width * 0.44;
+    const start = math.pi * 0.8;
+    const sweep = math.pi * 1.4;
+    final bg = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0x66000000);
+    canvas.drawArc(Rect.fromCircle(center: c, radius: r), start, sweep, false, bg);
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: r),
+      start,
+      sweep * speed,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..strokeCap = StrokeCap.round
+        ..shader = ui.Gradient.sweep(
+          c,
+          const [Color(0xFF7CFF8A), Color(0xFFFFC94D), Color(0xFFFF4D4D)],
+          const [0.0, 0.5, 1.0],
+          TileMode.clamp,
+          start,
+          start + sweep,
+        ),
+    );
+    final ri = r - 13;
+    canvas.drawArc(Rect.fromCircle(center: c, radius: ri), start, sweep, false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5
+          ..strokeCap = StrokeCap.round
+          ..color = const Color(0x55000000));
+    if (nitro > 0) {
+      canvas.drawArc(Rect.fromCircle(center: c, radius: ri), start, sweep * nitro, false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 5
+            ..strokeCap = StrokeCap.round
+            ..color = nitroActive ? Colors.white : const Color(0xFF4FD8FF));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant SpeedGaugePainter old) =>
+      old.speed != speed || old.nitro != nitro || old.nitroActive != nitroActive;
 }

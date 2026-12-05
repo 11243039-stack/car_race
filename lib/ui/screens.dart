@@ -3,10 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../data/cars.dart';
 import '../data/tracks.dart';
+import '../game/race_painter.dart';
 import '../game/race_screen.dart';
 import '../game/race_setup.dart';
 import '../game/steering.dart';
+import '../game/track_geometry.dart';
 import '../platform/browser.dart';
+import 'backdrop.dart';
 import 'common.dart';
 import 'story.dart';
 
@@ -51,7 +54,20 @@ class _MenuScreenState extends State<MenuScreen> {
     final car = p.selectedCar;
     return Scaffold(
       backgroundColor: bg,
-      body: SafeArea(
+      body: Stack(
+        children: [
+          const Positioned.fill(child: RaceBackdrop()),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.black.withValues(alpha: 0.82), Colors.black.withValues(alpha: 0.35), Colors.black.withValues(alpha: 0.7)],
+                  stops: const [0, 0.5, 1],
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
         child: LayoutBuilder(
           builder: (context, c) {
             final wide = c.maxWidth > c.maxHeight;
@@ -59,13 +75,23 @@ class _MenuScreenState extends State<MenuScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
               children: [
-                const Text('PROJECT', style: TextStyle(color: Colors.white54, fontSize: 16, letterSpacing: 6, fontWeight: FontWeight.w700)),
-                const Text('CIRCUIT RUSH',
-                    style: TextStyle(color: accent, fontSize: 44, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, height: 1)),
-                const SizedBox(height: 10),
+                GameTitle(size: 50, center: !wide),
+                const SizedBox(height: 14),
                 MoneyChip(p.money),
-                const SizedBox(height: 8),
-                Text('Car: ${car.name} (${car.carClass.label})', style: const TextStyle(color: Colors.white70, fontSize: 14)),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
+                  decoration: BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.circular(12)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(width: 64, height: 32, child: CustomPaint(painter: CarPreviewPainter(car))),
+                      const SizedBox(width: 8),
+                      Text('${car.name} · ${car.carClass.label}',
+                          style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ),
               ],
             );
             final buttons = Column(
@@ -129,6 +155,8 @@ class _MenuScreenState extends State<MenuScreen> {
             );
           },
         ),
+          ),
+        ],
       ),
     );
   }
@@ -209,26 +237,41 @@ class TrackCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = track.theme;
+    final radius = BorderRadius.circular(14);
     return Material(
-      color: card,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
+      type: MaterialType.transparency,
+      child: Ink(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(colors: [shade(t.ground, -0.55).withValues(alpha: 0.9), card.withValues(alpha: 0.9)]),
+          border: Border.all(color: t.curbA.withValues(alpha: 0.5)),
+        ),
+        child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: t.ground,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: t.curbA, width: 3),
+              SizedBox(
+                width: 104,
+                height: 68,
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: CustomPaint(painter: TrackPreviewPainter(TrackGeometry.of(track)))),
+                    Positioned(
+                      left: 4,
+                      top: 4,
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: t.curbA, shape: BoxShape.circle),
+                        child: Text('${index + 1}', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
+                      ),
+                    ),
+                  ],
                 ),
-                alignment: Alignment.center,
-                child: Text('${index + 1}', style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, shadows: [Shadow(blurRadius: 4)])),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -252,6 +295,7 @@ class TrackCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -549,7 +593,7 @@ class _GarageScreenState extends State<GarageScreen> {
       children: [
         for (final c in playerCars) ...[
           Material(
-            color: c.id == viewing ? const Color(0xFF2A3340) : card,
+            color: c.id == viewing ? shade(c.color, -0.55) : card.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
@@ -558,7 +602,7 @@ class _GarageScreenState extends State<GarageScreen> {
                 padding: const EdgeInsets.all(10),
                 child: Row(
                   children: [
-                    CarIcon(spec: c),
+                    SizedBox(width: 64, height: 34, child: CustomPaint(painter: CarPreviewPainter(c))),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -593,7 +637,52 @@ class _GarageScreenState extends State<GarageScreen> {
     final detail = ListView(
       padding: const EdgeInsets.fromLTRB(8, 0, 16, 16),
       children: [
-        Text(car.name, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
+        // Showroom: spotlight, floor and a big picture of the car.
+        Container(
+          height: 130,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: RadialGradient(
+              center: const Alignment(0, -0.3),
+              radius: 1.1,
+              colors: [shade(car.color, -0.2).withValues(alpha: 0.85), const Color(0xFF0D1117)],
+            ),
+            border: Border.all(color: car.color.withValues(alpha: 0.6), width: 1.5),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                left: 30,
+                right: 30,
+                bottom: 18,
+                height: 18,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(40),
+                    gradient: RadialGradient(colors: [Colors.white.withValues(alpha: 0.25), Colors.transparent]),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: CustomPaint(painter: CarPreviewPainter(car)),
+                ),
+              ),
+              Positioned(
+                left: 12,
+                top: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
+                  child: Text(car.carClass.label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(car.name, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic)),
         Text(car.description, style: const TextStyle(color: Colors.white70)),
         const SizedBox(height: 8),
         StatBar('Speed', (stats.maxSpeed - 280) / 260),
@@ -691,36 +780,6 @@ class _GarageScreenState extends State<GarageScreen> {
               child: Text(maxed ? 'MAX' : '\$$cost'),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class CarIcon extends StatelessWidget {
-  const CarIcon({super.key, required this.spec});
-  final CarSpec spec;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 56,
-      height: 30,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            width: spec.isTruck ? 56 : 46,
-            height: spec.isTruck ? 26 : 22,
-            decoration: BoxDecoration(
-              color: spec.isTruck ? const Color(0xFFDADADA) : spec.color,
-              borderRadius: BorderRadius.circular(6),
-            ),
-          ),
-          if (spec.isTruck)
-            Positioned(right: 0, child: Container(width: 20, height: 24, decoration: BoxDecoration(color: spec.color, borderRadius: BorderRadius.circular(5))))
-          else
-            Container(width: 44, height: 4, color: spec.accent),
         ],
       ),
     );

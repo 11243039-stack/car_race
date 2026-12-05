@@ -110,6 +110,9 @@ class RaceSim {
   final skids = <Skid>[];
   final events = <RaceEvent>[];
 
+  /// Crash points since the last frame, for spark effects (drained by the UI).
+  final impacts = <Offset>[];
+
   bool get started => countdown <= 0;
   Surface get surface => track.def.surface;
 
@@ -297,7 +300,8 @@ class RaceSim {
     car.driftTime = 0;
   }
 
-  void _crash(RaceCar car, double impact) {
+  void _crash(RaceCar car, double impact, [Offset? at]) {
+    if (impacts.length < 20) impacts.add(at ?? car.pos);
     if (!car.isPlayer) return;
     shake = math.max(shake, 4 + impact * 10);
     if (car.drifting || car.combo > 1 || car.driftChunk > 1) {
@@ -326,7 +330,7 @@ class RaceSim {
       car.vel -= nrm * (sign * vn * 1.4);
       final impact = (vn / 250).clamp(0.0, 1.0);
       car.vel *= 1 - 0.55 * (1 - car.stats.durability) * impact - 0.06 * impact;
-      if (vn > 45) _crash(car, impact);
+      if (vn > 45) _crash(car, impact, car.pos + nrm * (sign * car.stats.width * 0.5));
     }
     // Scraping along the barrier slows the car.
     car.vel *= 1 - 1.2 * h;
@@ -412,8 +416,9 @@ class RaceSim {
           a.vel *= 1 - 0.2 * (1 - a.stats.durability) * impact;
           b.vel *= 1 - 0.2 * (1 - b.stats.durability) * impact;
           if (rel.abs() > 80) {
-            _crash(a, impact);
-            _crash(b, impact);
+            final mid = (a.pos + b.pos) / 2;
+            _crash(a, impact, mid);
+            _crash(b, impact, mid);
           }
         }
       }
@@ -450,8 +455,9 @@ class RaceSim {
     // Mild rubber-banding keeps races close; the champion never eases off.
     var band = 1.0;
     if (!car.isChampion) {
-      final lead = (car.progress - player.progress) / n;
-      band = 1 - 0.08 * (lead / 0.25).clamp(-1.0, 1.0);
+      // Ahead of the player: ease off up to 10%. Behind: catch up up to 3%.
+      final lead = ((car.progress - player.progress) / n / 0.25).clamp(-1.0, 1.0);
+      band = lead > 0 ? 1 - 0.10 * lead : 1 - 0.03 * lead;
     }
     car.speedMul = car.aiSkill * band;
     car.brake = car.speed > vLimit + 25;

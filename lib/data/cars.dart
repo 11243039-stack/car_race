@@ -253,20 +253,20 @@ class AiDriver {
 
 final _classC = <AiDriver>[
   AiDriver('Dusty Rivera',
-      comet.recolor(const Color(0xFF27AE60), const Color(0xFF0E3B22)), 0.84),
+      comet.recolor(const Color(0xFF27AE60), const Color(0xFF0E3B22)), 0.75),
   AiDriver('Mika Sato',
-      comet.recolor(const Color(0xFFE84393), const Color(0xFFFFFFFF)), 0.88),
+      comet.recolor(const Color(0xFFE84393), const Color(0xFFFFFFFF)), 0.79),
   AiDriver('Bram Kowal',
-      comet.recolor(const Color(0xFF8E44AD), const Color(0xFFF1C40F)), 0.80),
+      comet.recolor(const Color(0xFF8E44AD), const Color(0xFFF1C40F)), 0.71),
 ];
 
 final _classB = <AiDriver>[
   AiDriver('Lena Volk',
-      apex.recolor(const Color(0xFF16A085), const Color(0xFFFFFFFF)), 0.90),
+      apex.recolor(const Color(0xFF16A085), const Color(0xFFFFFFFF)), 0.82),
   AiDriver('Ozzy Grant',
-      apex.recolor(const Color(0xFFF39C12), const Color(0xFF1B1B1B)), 0.93),
+      apex.recolor(const Color(0xFFF39C12), const Color(0xFF1B1B1B)), 0.85),
   AiDriver('Rex Vortex',
-      apex.recolor(const Color(0xFF111111), const Color(0xFFFFD700)), 1.04,
+      apex.recolor(const Color(0xFF111111), const Color(0xFFFFD700)), 0.95,
       champion: true),
 ];
 

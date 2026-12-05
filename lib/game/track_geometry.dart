@@ -18,6 +18,11 @@ double wrapAngle(double a) {
 /// The track's centerline sampled at equal arc-length spacing, with the
 /// per-sample direction, normal, curvature and AI racing line.
 class TrackGeometry {
+  static final _cache = <String, TrackGeometry>{};
+
+  /// Shared, cached geometry for a track.
+  static TrackGeometry of(TrackDef def) => _cache.putIfAbsent(def.id, () => TrackGeometry(def));
+
   TrackGeometry(this.def, {double targetSpacing = 8}) {
     final dense = _densePolyline(def.points);
     var total = 0.0;
