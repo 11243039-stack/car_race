@@ -40788,8 +40788,7 @@ a2=B.d.aY(a0/a2,0,1.2)
 a8=h.cy*f.d*a7*(1-0.4*a2)
 a2=h.dy
 if(a2)a8*=1.45
-if(g&&!c3.x){a8*=1.15
-if(c3.y&&!a2&&a0>40){a2=h.Q
+if(g&&!c3.x)if(c3.y&&!a2&&a0>40){a2=h.Q
 a3=q.d
 a3===$&&A.a()
 a3=B.i.aL(a2+4,a3.length)
@@ -40797,8 +40796,8 @@ a2=q.e
 a2===$&&A.a()
 a3=a2[a3]
 a9=A.CE(Math.atan2(a3.b,a3.a)-h.w)
-b0=Math.pow(1-Math.abs(h.cy),2)
-a8+=B.d.aY(a9*3,-0.7,0.7)*b0}}h.w=A.CE(h.w+a8*c5)
+b0=Math.pow(1-Math.abs(h.cy),1.5)
+a8+=B.d.aY(a9*4.5,-1,1)*b0}h.w=A.CE(h.w+a8*c5)
 b1=(a*c+b*e)*Math.exp(-(h.dy?f.f*(0.5+0.5*A.ak5(o)):f.e*A.ak5(o))*c5)
 b=e*a0+c*b1
 a=d*a0+e*b1
@@ -41066,11 +41065,11 @@ k+=(o-k)*Math.min(1,c*3)
 h.c=k
 h.c=B.d.aY(k,-25,25)}o=h.e-h.c
 h.d=o
-j=B.d.aY((Math.abs(o)-2)/(12/e-2),0,1)
+j=B.d.aY((Math.abs(o)-3)/(20/e-3),0,1)
 o=J.dU(h.d)
 k=Math.pow(j,1.7)
 i=h.b
-return h.b=i+(o*k-i)*Math.min(1,c*18)}}
+return h.b=i+(o*k-i)*Math.min(1,c*8)}}
 A.qX.prototype={
 XT(a1,a2){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a=this,a0=A.aB0(a.a.w)
 for(s=0,r=0;q=a0.length,r<q;r=p){p=r+1
@@ -41831,7 +41830,7 @@ N(a){var s,r,q,p,o,n,m,l,k,j,i,h,g=this,f=null,e=$.bk(),d=t.p,c=A.dn(A.c([B.FQ,A
 if(g.r.e===0)s="No sensor data yet (on a computer, use the arrow keys)"
 else{s=g.w
 r=s>=0?"right":"left"
-s="Steer: "+r+" "+B.d.ac(Math.abs(s)*100)+"%  \xb7  tilt "+B.d.V(g.d.d,0)+"\xb0 (full turn at "+B.d.V(12/e.at,0)+"\xb0)  \xb7  screen rotation="+B.d.ac(g.r.d)+"\xb0"}s=A.aI(s,f,f,B.lv,f)
+s="Steer: "+r+" "+B.d.ac(Math.abs(s)*100)+"%  \xb7  tilt "+B.d.V(g.d.d,0)+"\xb0 (full turn at "+B.d.V(20/e.at,0)+"\xb0)  \xb7  screen rotation="+B.d.ac(g.r.d)+"\xb0"}s=A.aI(s,f,f,B.lv,f)
 r=A.IT(new A.aeZ(g,e),B.Vl,B.Vm,e.Q)
 q=A.c([],d)
 for(p=0;p<6;++p){o=B.oE[p]
@@ -41844,7 +41843,7 @@ k=A.c([],d)
 for(p=0;p<3;++p){j=B.J2[p]
 k.push(A.amI(A.aI(j.b,f,f,f,f),new A.af3(g,e,j),e.y===j.a))}k=A.XS(!1,f,f,f,!0,f,f,f,!0,f,f,f,f,f,f,f,!1,f,f,f,f,new A.bR(B.nZ,A.apX(k,8,8),f),f,B.Vd,f,f)
 i=A.IT(new A.af4(g,e),B.Vj,B.UW,e.r)
-h=A.aI("Tilt sensitivity: "+B.d.V(e.at,1)+"x (full turn at "+B.d.V(12/e.at,0)+"\xb0)",f,f,B.ct,f)
+h=A.aI("Tilt sensitivity: "+B.d.V(e.at,1)+"x (full turn at "+B.d.V(20/e.at,0)+"\xb0)",f,f,B.ct,f)
 return new A.l5("SETTINGS",A.pH(A.c([c,B.cp,b,B.ie,s,B.dP,r,q,n,m,l,k,i,A.XS(!1,f,f,f,!0,f,f,f,!0,f,f,f,f,f,f,f,!1,f,f,f,f,new A.y3(e.at,new A.af5(g,e),0.6,1.8,12,f),f,h,f,f),B.cq,B.Vb,B.id,new A.iX(B.bL,f,f,A.aoy(B.US,new A.af6(g,a)),f)],d),B.jt),B.kb,!0,f)}}
 A.aeK.prototype={
 $0(){},
