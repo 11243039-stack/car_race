@@ -40781,6 +40781,7 @@ a2=B.d.b0(a0/a2,0,1.2)
 a8=h.cy*f.d*a7*(1-0.4*a2)
 a2=h.dy
 if(a2)a8*=1.45
+if(g&&!c1.x)a8*=1.3
 h.w=A.Rr(h.w+a8*c3)
 a9=(a*c+b*e)*Math.exp(-(a2?f.f*(0.5+0.5*A.ak3(o)):f.e*A.ak3(o))*c3)
 b=e*a0+c*a9
@@ -41027,33 +41028,32 @@ if(b.CW)return 1
 return B.d.bf(b.at,a.at)},
 $S:369}
 A.J7.prototype={
-Si(a,b,c,d,e,f,g,a0){var s,r,q,p,o,n,m,l,k,j,i,h=this
-if(a0>3)h.a=1
-if(a0<-3)h.a=-1
-s=Math.sqrt(f*f+g*g+a0*a0)
-if(s<1)return h.b
+Si(a,b,c,d,e,f,g,h){var s,r,q,p,o,n,m,l,k,j,i=this
+if(h>3)i.a=1
+if(h<-3)i.a=-1
+s=Math.sqrt(f*f+g*g+h*h)
+if(s<1)return i.b
 r=B.d.ac(a)
 if(r===90){q=f
 p=g}else if(r===-90||r===270){p=-g
 q=f}else{p=-f
-q=g}p*=h.a
+q=g}p*=i.a
 if(d)p=-p
 o=Math.abs(q)
 n=Math.atan2(p,o)
 m=Math.asin(B.d.b0(p/s,-1,1))
 l=B.d.b0((o/s-0.25)/0.25,0,1)
 o=(l*n+(1-l)*m)*180/3.141592653589793
-h.e=o
-if(b){k=h.c
+i.e=o
+if(b){k=i.c
 k+=(o-k)*Math.min(1,c*3)
-h.c=k
-h.c=B.d.b0(k,-25,25)}o=h.e-h.c
-h.d=o
-j=B.d.b0((Math.abs(o)-2)/(15/e-2),0,1)
-o=J.dU(h.d)
-k=Math.pow(j,1.2)
-i=h.b
-return h.b=i+(o*k-i)*Math.min(1,c*12)}}
+i.c=k
+i.c=B.d.b0(k,-25,25)}o=i.e-i.c
+i.d=o
+j=B.d.b0((Math.abs(o)-2)/(10/e-2),0,1)
+o=J.dU(i.d)
+k=i.b
+return i.b=k+(o*j-k)*Math.min(1,c*18)}}
 A.qX.prototype={
 XT(a1,a2){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a=this,a0=A.aAZ(a.a.w)
 for(s=0,r=0;q=a0.length,r<q;r=p){p=r+1
@@ -41814,7 +41814,7 @@ N(a){var s,r,q,p,o,n,m,l,k,j,i,h=this,g=null,f=$.bo(),e=t.p,d=A.dn(A.c([B.FQ,A.a
 if(h.r.e===0)s="No sensor data yet (on a computer, use the arrow keys)"
 else{s=h.w
 r=s>=0?"right":"left"
-s="Steer: "+r+" "+B.d.ac(Math.abs(s)*100)+"%  \xb7  tilt "+B.d.V(h.d.d,0)+"\xb0 (full turn at "+B.d.V(15/f.as,0)+"\xb0)  \xb7  screen rotation="+B.d.ac(h.r.d)+"\xb0"}s=A.aI(s,g,g,B.lv,g)
+s="Steer: "+r+" "+B.d.ac(Math.abs(s)*100)+"%  \xb7  tilt "+B.d.V(h.d.d,0)+"\xb0 (full turn at "+B.d.V(10/f.as,0)+"\xb0)  \xb7  screen rotation="+B.d.ac(h.r.d)+"\xb0"}s=A.aI(s,g,g,B.lv,g)
 r=A.a5T(new A.aeY(h,f),B.Vj,B.Vk,f.z)
 q=A.c([],e)
 for(p=0;p<6;++p){o=B.oE[p]
@@ -41826,7 +41826,7 @@ l=A.c([],e)
 for(p=0;p<3;++p){k=B.J2[p]
 l.push(A.amG(A.aI(k.b,g,g,g,g),new A.af1(h,f,k),f.y===k.a))}l=A.XR(!1,g,g,g,!0,g,g,g,!0,g,g,g,g,g,g,g,!1,g,g,g,g,new A.bR(B.nZ,A.apV(l,8,8),g),g,B.Vb,g,g)
 j=A.a5T(new A.af2(h,f),B.Vh,B.UW,f.r)
-i=A.aI("Tilt sensitivity: "+B.d.V(f.as,1)+"x (full turn at "+B.d.V(15/f.as,0)+"\xb0)",g,g,B.d5,g)
+i=A.aI("Tilt sensitivity: "+B.d.V(f.as,1)+"x (full turn at "+B.d.V(10/f.as,0)+"\xb0)",g,g,B.d5,g)
 return new A.l5("SETTINGS",A.pH(A.c([d,B.cp,c,B.id,s,B.dP,r,q,n,m,l,j,A.XR(!1,g,g,g,!0,g,g,g,!0,g,g,g,g,g,g,g,!1,g,g,g,g,new A.y3(f.as,new A.af3(h,f),0.6,1.8,12,g),g,i,g,g),B.cq,B.V9,B.ic,new A.iX(B.bL,g,g,A.aow(B.US,new A.af4(h,a)),g)],e),B.jt),B.kb,!0,g)}}
 A.aeK.prototype={
 $0(){},
