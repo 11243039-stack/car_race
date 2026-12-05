@@ -134,6 +134,16 @@
       window.addEventListener('deviceorientationabsolute', onOrientation);
     };
 
+    // Counts every time the game is hidden or loses focus (home button,
+    // call, lock screen, Control Center). The race pauses when it changes.
+    window.hideCount = 0;
+    window.getHideCount = function() { return window.hideCount; };
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) window.hideCount++;
+    });
+    window.addEventListener('pagehide', function() { window.hideCount++; });
+    window.addEventListener('blur', function() { window.hideCount++; });
+
     // Keep the screen on during a race: with tilt steering nobody touches
     // the screen, and iOS would dim and lock it.
     window.keepAwake = (function() {
@@ -366,6 +376,10 @@
         if (master) master.gain.value = muted ? 0 : 0.8;
       }
 
+      document.addEventListener('visibilitychange', function() {
+        if (!ctx) return;
+        if (document.hidden) { stop(); ctx.suspend(); } else { ctx.resume(); }
+      });
       document.addEventListener('touchend', unlock, true);
       document.addEventListener('click', unlock, true);
       return { unlock: unlock, engine: engine, skid: skid, play: play, stop: stop, setMuted: setMuted, setEngine: setEngine, preview: preview };
