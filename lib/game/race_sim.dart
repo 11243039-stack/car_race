@@ -97,7 +97,7 @@ class RaceSim {
   final int laps;
   final List<RaceCar> cars;
 
-  static const playerSteerBoost = 1.15;
+  static const playerSteerBoost = 1.0;
 
   late final RaceCar player = cars.firstWhere((c) => c.isPlayer);
 
@@ -254,8 +254,8 @@ class RaceSim {
       if (steerAssist && !car.drifting && vf > 40) {
         final road = track.headingAt((car.idx + 4) % track.center.length);
         final off = wrapAngle(road - car.heading);
-        final free = math.pow(1 - car.steer.abs(), 2).toDouble();
-        turn += (off * 3.0).clamp(-0.7, 0.7) * free;
+        final free = math.pow(1 - car.steer.abs(), 1.5).toDouble();
+        turn += (off * 4.5).clamp(-1.0, 1.0) * free;
       }
     }
     car.heading = wrapAngle(car.heading + turn * h);
