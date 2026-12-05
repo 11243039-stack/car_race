@@ -130,25 +130,77 @@
         if (ctx.state === 'suspended') ctx.resume();
       }
 
+      // Engine voices. base/range: pitch in Hz; m2: second oscillator pitch
+      // ratio; fLo/fRange: low-pass filter; rumble: tremolo rate (Hz) and depth.
+      var PROFILES = {
+        truck:    { t1: 'sawtooth', t2: 'square',   base: 38,  range: 95,  m2: 0.5,  fLo: 260,  fRange: 1000, q: 3,   vol: 0.11, rRate: 13, rDepth: 0.45 },
+        sport:    { t1: 'sawtooth', t2: 'triangle', base: 70,  range: 200, m2: 0.5,  fLo: 650,  fRange: 2200, q: 2,   vol: 0.09, rRate: 0,  rDepth: 0 },
+        race:     { t1: 'square',   t2: 'sawtooth', base: 95,  range: 300, m2: 1.5,  fLo: 900,  fRange: 3200, q: 4,   vol: 0.07, rRate: 0,  rDepth: 0 },
+        electric: { t1: 'sine',     t2: 'triangle', base: 180, range: 760, m2: 2.0,  fLo: 2500, fRange: 3000, q: 1,   vol: 0.08, rRate: 0,  rDepth: 0 },
+        retro:    { t1: 'square',   t2: 'square',   base: 110, range: 330, m2: 0.5,  fLo: 6000, fRange: 0,    q: 0.5, vol: 0.05, rRate: 0,  rDepth: 0, steps: true }
+      };
+      var prof = PROFILES.sport, previewTimer = null;
+
       function startEngine() {
-        var o1 = ctx.createOscillator(); o1.type = 'sawtooth';
-        var o2 = ctx.createOscillator(); o2.type = 'square';
-        var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 800; f.Q.value = 2;
+        var o1 = ctx.createOscillator();
+        var o2 = ctx.createOscillator();
+        var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 800;
+        var r = ctx.createGain(); r.gain.value = 1;
+        var lfo = ctx.createOscillator(); lfo.type = 'sine';
+        var depth = ctx.createGain(); depth.gain.value = 0;
         var g = ctx.createGain(); g.gain.value = 0;
-        o1.connect(f); o2.connect(f); f.connect(g); g.connect(master);
-        o1.start(); o2.start();
-        eng = { o1: o1, o2: o2, f: f, g: g };
+        o1.connect(f); o2.connect(f); f.connect(r); r.connect(g); g.connect(master);
+        lfo.connect(depth); depth.connect(r.gain);
+        o1.start(); o2.start(); lfo.start();
+        eng = { o1: o1, o2: o2, f: f, r: r, lfo: lfo, depth: depth, g: g };
+        applyProfile();
+      }
+
+      function applyProfile() {
+        if (!eng) return;
+        eng.o1.type = prof.t1;
+        eng.o2.type = prof.t2;
+        eng.f.Q.value = prof.q;
+        eng.lfo.frequency.value = prof.rRate || 1;
+        eng.depth.gain.value = prof.rDepth;
+      }
+
+      function setEngine(name) {
+        prof = PROFILES[name] || PROFILES.sport;
+        applyProfile();
       }
 
       function engine(ratio, nitro, on) {
         if (!ctx) return;
         if (!eng) startEngine();
         var t = ctx.currentTime;
-        var base = 55 + ratio * 150 + (nitro ? 40 : 0);
-        eng.o1.frequency.setTargetAtTime(base, t, 0.05);
-        eng.o2.frequency.setTargetAtTime(base * 0.5, t, 0.05);
-        eng.f.frequency.setTargetAtTime(500 + ratio * 1800 + (nitro ? 800 : 0), t, 0.05);
-        eng.g.gain.setTargetAtTime(on ? (0.06 + ratio * 0.06) : 0, t, 0.08);
+        var x = ratio + (nitro ? 0.2 : 0);
+        if (prof.steps) x = Math.round(x * 12) / 12; // 8-bit style pitch steps
+        var base = prof.base + x * prof.range;
+        eng.o1.frequency.setTargetAtTime(base, t, prof.steps ? 0.005 : 0.05);
+        eng.o2.frequency.setTargetAtTime(base * prof.m2, t, prof.steps ? 0.005 : 0.05);
+        eng.f.frequency.setTargetAtTime(prof.fLo + ratio * prof.fRange + (nitro ? 800 : 0), t, 0.05);
+        eng.lfo.frequency.setTargetAtTime((prof.rRate || 1) * (1 + ratio), t, 0.1);
+        eng.g.gain.setTargetAtTime(on ? prof.vol * (0.6 + ratio * 0.6) : 0, t, 0.08);
+      }
+
+      // Rev the chosen engine once (Settings picker).
+      function preview(name) {
+        unlock();
+        if (!ctx) return;
+        setEngine(name);
+        if (previewTimer) clearInterval(previewTimer);
+        var t0 = Date.now();
+        previewTimer = setInterval(function() {
+          var s = (Date.now() - t0) / 1000;
+          if (s > 1.8) {
+            engine(0, false, false);
+            clearInterval(previewTimer); previewTimer = null;
+            return;
+          }
+          var r = s < 1.1 ? s / 1.1 : 1 - (s - 1.1) / 0.7;
+          engine(Math.max(0, r), false, true);
+        }, 30);
       }
 
       function startDrift() {
@@ -225,7 +277,7 @@
 
       document.addEventListener('touchend', unlock, true);
       document.addEventListener('click', unlock, true);
-      return { unlock: unlock, engine: engine, skid: skid, play: play, stop: stop, setMuted: setMuted };
+      return { unlock: unlock, engine: engine, skid: skid, play: play, stop: stop, setMuted: setMuted, setEngine: setEngine, preview: preview };
     })();
 
     // Remove any old service worker so updates show up straight away.
