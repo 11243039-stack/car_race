@@ -22,6 +22,9 @@ class Profile {
 
   /// Camera turning: 'track' (default), 'car' or 'fixed'.
   String cameraMode = 'track';
+
+  /// Car eases back to the road direction when the phone is level.
+  bool steerAssist = true;
   bool soundOn = true;
   String engineSound = 'auto';
   double sensitivity = 1.0;
@@ -50,6 +53,7 @@ class Profile {
         'tiltControl': tiltControl,
         'buttonControl': buttonControl,
         'cameraMode': cameraMode,
+        'steerAssist': steerAssist,
         'soundOn': soundOn,
         'engineSound': engineSound,
         'sensitivity': sensitivity,
@@ -81,6 +85,7 @@ class Profile {
       p.tiltControl = v2 ? j['tiltControl'] as bool? ?? true : true;
       p.buttonControl = v2 ? j['buttonControl'] as bool? ?? false : false;
       p.cameraMode = j['cameraMode'] as String? ?? 'track';
+      p.steerAssist = j['steerAssist'] as bool? ?? true;
       p.soundOn = j['soundOn'] as bool? ?? true;
       p.engineSound = j['engineSound'] as String? ?? 'auto';
       p.sensitivity = v2 ? (j['sensitivity'] as num?)?.toDouble() ?? 1.0 : 1.0;

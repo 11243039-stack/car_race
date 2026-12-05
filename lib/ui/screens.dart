@@ -1001,6 +1001,16 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
               Game.save();
             },
           ),
+          SwitchListTile(
+            title: const Text('Steering assist', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('Level the phone and the car straightens along the road. Makes small dodges easy.',
+                style: TextStyle(color: Colors.white54)),
+            value: p.steerAssist,
+            onChanged: (v) {
+              setState(() => p.steerAssist = v);
+              Game.save();
+            },
+          ),
           ListTile(
             title: const Text('Camera', style: TextStyle(color: Colors.white)),
             subtitle: Padding(

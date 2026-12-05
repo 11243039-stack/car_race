@@ -29,9 +29,9 @@ void main() {
     }
   });
 
-  test('full turn at 10 degrees, nothing inside the dead zone', () {
-    expect(settle(TiltSteering(), gravity(10, 30)), closeTo(1, 0.02));
-    expect(settle(TiltSteering(), gravity(-10, 30)), closeTo(-1, 0.02));
+  test('full turn at 12 degrees, nothing inside the dead zone', () {
+    expect(settle(TiltSteering(), gravity(12, 30)), closeTo(1, 0.02));
+    expect(settle(TiltSteering(), gravity(-12, 30)), closeTo(-1, 0.02));
     expect(settle(TiltSteering(), gravity(1.5, 30)).abs(), lessThan(0.01));
   });
 
@@ -39,6 +39,6 @@ void main() {
     final s = TiltSteering();
     settle(s, gravity(8, 40), calibrate: true);
     expect(settle(s, gravity(8, 40)).abs(), lessThan(0.02));
-    expect(settle(s, gravity(8 + 10, 40)), closeTo(1, 0.05));
+    expect(settle(s, gravity(8 + 12, 40)), closeTo(1, 0.05));
   });
 }

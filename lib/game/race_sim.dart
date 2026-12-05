@@ -97,7 +97,7 @@ class RaceSim {
   final int laps;
   final List<RaceCar> cars;
 
-  static const playerSteerBoost = 1.3;
+  static const playerSteerBoost = 1.15;
 
   late final RaceCar player = cars.firstWhere((c) => c.isPlayer);
 
@@ -108,6 +108,10 @@ class RaceSim {
 
   /// Let the AI drive the player's car too (used by tests).
   bool autopilot = false;
+
+  /// Player steering assist: with the phone level the car eases back to the
+  /// road direction, so a small dodge does not leave it pointing sideways.
+  bool steerAssist = false;
   final pickups = <Pickup>[];
   final skids = <Skid>[];
   final events = <RaceEvent>[];
@@ -245,7 +249,15 @@ class RaceSim {
     if (car.drifting) turn *= 1.45;
     // Player steering is a bit sharper than the AI's (whose corner speed is
     // tuned from turnRate), so the car answers the tilt quickly.
-    if (car.isPlayer && !autopilot) turn *= playerSteerBoost;
+    if (car.isPlayer && !autopilot) {
+      turn *= playerSteerBoost;
+      if (steerAssist && !car.drifting && vf > 40) {
+        final road = track.headingAt((car.idx + 4) % track.center.length);
+        final off = wrapAngle(road - car.heading);
+        final free = math.pow(1 - car.steer.abs(), 2).toDouble();
+        turn += (off * 3.0).clamp(-0.7, 0.7) * free;
+      }
+    }
     car.heading = wrapAngle(car.heading + turn * h);
 
     final g = car.drifting

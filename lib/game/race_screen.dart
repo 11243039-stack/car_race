@@ -29,7 +29,9 @@ class RaceScreen extends StatefulWidget {
 }
 
 class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMixin {
-  late final RaceSim sim = buildRace(widget.config)..autopilot = widget.autopilot;
+  late final RaceSim sim = buildRace(widget.config)
+    ..autopilot = widget.autopilot
+    ..steerAssist = Game.profile.steerAssist;
   late final ui.Picture trackPicture = buildTrackPicture(sim.track);
   final camera = RaceCamera();
   final effects = Effects();

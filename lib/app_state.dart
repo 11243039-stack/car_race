@@ -15,6 +15,7 @@ class Game {
     final keepTilt = profile.tiltControl;
     final keepButtons = profile.buttonControl;
     final keepCamera = profile.cameraMode;
+    final keepAssist = profile.steerAssist;
     final keepSound = profile.soundOn;
     final keepEngine = profile.engineSound;
     profile = Profile()
@@ -23,6 +24,7 @@ class Game {
       ..tiltControl = keepTilt
       ..buttonControl = keepButtons
       ..cameraMode = keepCamera
+      ..steerAssist = keepAssist
       ..soundOn = keepSound
       ..engineSound = keepEngine;
     save();
