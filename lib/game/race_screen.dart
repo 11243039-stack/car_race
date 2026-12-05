@@ -235,30 +235,27 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-        // Speedometer with nitro ring.
+        // Compact speedometer beside the Nitro button, clear of the car.
         Positioned(
-          bottom: 6,
-          left: 0,
-          right: 0,
+          left: 132,
+          bottom: 8,
           child: IgnorePointer(
-            child: Center(
-              child: SizedBox(
-                width: 150,
-                height: 96,
-                child: CustomPaint(
-                  painter: SpeedGaugePainter(
-                    speed: (p.speed / (p.stats.maxSpeed * p.stats.nitroBoost)).clamp(0.0, 1.0),
-                    nitro: nitroFrac,
-                    nitroActive: p.nitroActive,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 32),
-                    child: Column(
-                      children: [
-                        Text('$kmh', style: _hudText(30, FontWeight.w900)),
-                        Text('KM/H', style: _hudText(11, FontWeight.w700, color: Colors.white70)),
-                      ],
-                    ),
+            child: SizedBox(
+              width: 116,
+              height: 76,
+              child: CustomPaint(
+                painter: SpeedGaugePainter(
+                  speed: (p.speed / (p.stats.maxSpeed * p.stats.nitroBoost)).clamp(0.0, 1.0),
+                  nitro: nitroFrac,
+                  nitroActive: p.nitroActive,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 26),
+                  child: Column(
+                    children: [
+                      Text('$kmh', style: _hudText(22, FontWeight.w900)),
+                      Text('KM/H', style: _hudText(9, FontWeight.w700, color: Colors.white70)),
+                    ],
                   ),
                 ),
               ),
@@ -312,7 +309,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
           Positioned(
             left: 0,
             right: 0,
-            bottom: 120,
+            top: 64,
             child: IgnorePointer(
               child: Center(
                 child: _panel(Text(
@@ -444,7 +441,7 @@ class SpeedGaugePainter extends CustomPainter {
     const sweep = math.pi * 1.4;
     final bg = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
+      ..strokeWidth = 8
       ..strokeCap = StrokeCap.round
       ..color = const Color(0x66000000);
     canvas.drawArc(Rect.fromCircle(center: c, radius: r), start, sweep, false, bg);
@@ -455,7 +452,7 @@ class SpeedGaugePainter extends CustomPainter {
       false,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 10
+        ..strokeWidth = 8
         ..strokeCap = StrokeCap.round
         ..shader = ui.Gradient.sweep(
           c,
@@ -466,7 +463,7 @@ class SpeedGaugePainter extends CustomPainter {
           start + sweep,
         ),
     );
-    final ri = r - 13;
+    final ri = r - 10;
     canvas.drawArc(Rect.fromCircle(center: c, radius: ri), start, sweep, false,
         Paint()
           ..style = PaintingStyle.stroke
