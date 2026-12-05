@@ -13,6 +13,9 @@ class Profile {
   Map<String, int> bestChampionship = {};
   Set<String> seenStory = {};
   bool invertSteer = false;
+
+  /// false = on-screen ◀ ▶ buttons (default), true = tilt the phone.
+  bool tiltControl = false;
   double sensitivity = 1.0;
 
   CarSpec get selectedCar => carById(selected);
@@ -35,6 +38,7 @@ class Profile {
         'bestChampionship': bestChampionship,
         'seenStory': seenStory.toList(),
         'invertSteer': invertSteer,
+        'tiltControl': tiltControl,
         'sensitivity': sensitivity,
       };
 
@@ -58,6 +62,7 @@ class Profile {
           .map((k, v) => MapEntry(k, (v as num).toInt()));
       p.seenStory = {...((j['seenStory'] as List?)?.cast<String>() ?? [])};
       p.invertSteer = j['invertSteer'] as bool? ?? false;
+      p.tiltControl = j['tiltControl'] as bool? ?? false;
       p.sensitivity = (j['sensitivity'] as num?)?.toDouble() ?? 1.0;
     } catch (_) {
       return Profile();

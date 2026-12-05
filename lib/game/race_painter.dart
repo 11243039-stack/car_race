@@ -633,7 +633,7 @@ class RacePainter extends CustomPainter {
 
     canvas.save();
     // Tall (portrait) screens: car sits lower so more road ahead shows.
-    final anchorY = size.height * (size.height > size.width ? 0.66 : 0.58);
+    final anchorY = size.height * (size.height > size.width ? 0.66 : 0.56);
     canvas.translate(size.width / 2 + sx, anchorY + sy);
     canvas.rotate(-math.pi / 2 - camera.angle);
     canvas.scale(base * camera.zoom);
@@ -766,7 +766,7 @@ class RacePainter extends CustomPainter {
 
   void _speedLines(Canvas canvas, Size size) {
     final rnd = math.Random((sim.time * 30).floor());
-    final center = Offset(size.width / 2, size.height * (size.height > size.width ? 0.66 : 0.58));
+    final center = Offset(size.width / 2, size.height * (size.height > size.width ? 0.66 : 0.56));
     final paint = Paint()
       ..strokeWidth = 2
       ..color = const Color(0x55FFFFFF);

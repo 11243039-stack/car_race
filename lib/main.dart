@@ -103,7 +103,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text('Hold your phone upright · Tilt left/right to steer\nTip: turn on rotation lock',
+                    const Text('Turn your phone sideways (landscape)\n◀ ▶ to steer · hold BRAKE while turning to drift',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.white70, shadows: [Shadow(blurRadius: 6)])),
                   ],

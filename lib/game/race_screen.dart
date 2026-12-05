@@ -37,6 +37,10 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   Duration _last = Duration.zero;
 
   final Set<int> _brakePointers = {};
+  final Set<int> _leftPointers = {};
+  final Set<int> _rightPointers = {};
+  double _buttonSteer = 0;
+  bool _portrait = false;
   bool _paused = false;
   bool _hasTilt = false;
   double _finishDelay = 0;
@@ -68,7 +72,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   void _tick(Duration elapsed) {
     final dt = ((elapsed - _last).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _last = elapsed;
-    if (_paused) return;
+    if (_paused || _portrait) return;
 
     _readInput(dt);
     sim.step(dt);
@@ -100,11 +104,16 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       dt: dt,
     );
 
+    if (!Game.profile.tiltControl || !_hasTilt) steer = 0;
+
+    // On-screen buttons and keyboard: ramp in quickly, release faster.
     final keys = HardwareKeyboard.instance.logicalKeysPressed;
-    final left = keys.contains(LogicalKeyboardKey.arrowLeft) || keys.contains(LogicalKeyboardKey.keyA);
-    final right = keys.contains(LogicalKeyboardKey.arrowRight) || keys.contains(LogicalKeyboardKey.keyD);
-    if (left || right) steer = (right ? 1.0 : 0.0) - (left ? 1.0 : 0.0);
-    if (!_hasTilt && !left && !right) steer = 0;
+    final left = _leftPointers.isNotEmpty || keys.contains(LogicalKeyboardKey.arrowLeft) || keys.contains(LogicalKeyboardKey.keyA);
+    final right = _rightPointers.isNotEmpty || keys.contains(LogicalKeyboardKey.arrowRight) || keys.contains(LogicalKeyboardKey.keyD);
+    final target = (right ? 1.0 : 0.0) - (left ? 1.0 : 0.0);
+    final rate = target == 0 ? 10.0 : 6.0;
+    _buttonSteer += (target - _buttonSteer).clamp(-rate * dt, rate * dt);
+    if (left || right || _buttonSteer.abs() > 0.01) steer = _buttonSteer;
 
     p.steer = steer;
     p.brake = _brakePointers.isNotEmpty ||
@@ -126,6 +135,8 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    _portrait = size.height > size.width;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -143,6 +154,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               ),
             ),
           ),
+          if (_portrait) const _RotateOverlay(),
           if (_paused) _pauseOverlay(),
         ],
       ),
@@ -231,12 +243,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-        // Compact speedometer beside the Nitro button, clear of the car.
+        // Compact speedometer, bottom centre (below the car).
         Positioned(
-          left: 132,
-          bottom: 8,
+          left: 0,
+          right: 0,
+          bottom: 4,
           child: IgnorePointer(
-            child: SizedBox(
+            child: Center(
+              child: SizedBox(
               width: 116,
               height: 76,
               child: CustomPaint(
@@ -256,12 +270,26 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
                 ),
               ),
             ),
+            ),
           ),
         ),
-        // Nitro button (left).
+        // Steering buttons (left thumb).
+        if (!Game.profile.tiltControl)
+          Positioned(
+            left: 16,
+            bottom: 16,
+            child: Row(
+              children: [
+                _holdButton(_leftPointers, Icons.arrow_back_ios_new),
+                const SizedBox(width: 14),
+                _holdButton(_rightPointers, Icons.arrow_forward_ios),
+              ],
+            ),
+          ),
+        // Nitro button (right thumb, beside brake).
         Positioned(
-          left: 18,
-          bottom: 18,
+          right: 136,
+          bottom: 16,
           child: Listener(
             onPointerDown: (_) => p.nitroRequest = true,
             child: _roundButton(
@@ -269,13 +297,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               p.nitroActive ? Colors.white : const Color(0xFF1B9CFC),
               p.nitro > 0.15 * p.stats.nitroCapacity || p.nitroActive,
               nitroFrac,
+              size: 88,
             ),
           ),
         ),
         // Brake / drift button (right).
         Positioned(
-          right: 18,
-          bottom: 18,
+          right: 16,
+          bottom: 16,
           child: Listener(
             onPointerDown: (e) => _brakePointers.add(e.pointer),
             onPointerUp: (e) => _brakePointers.remove(e.pointer),
@@ -301,7 +330,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
               ],
             )),
           ),
-        if (!_hasTilt && sim.time < 8)
+        if (Game.profile.tiltControl && !_hasTilt && sim.time < 8)
           Positioned(
             left: 0,
             right: 0,
@@ -309,7 +338,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
             child: IgnorePointer(
               child: Center(
                 child: _panel(Text(
-                  'No tilt sensor: ← → steer, Space brake/drift, Shift Nitro',
+                  'No tilt sensor: use the ◀ ▶ buttons (Settings → Steering)',
                   style: _hudText(13, FontWeight.w600),
                 )),
               ),
@@ -324,8 +353,33 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
     return Text('$n', style: _hudText(110, FontWeight.w900, color: const Color(0xFFFFC94D)));
   }
 
-  Widget _roundButton(String label, Color color, bool enabled, double fill) {
-    const d = 104.0;
+  /// A steering button that stays pressed while a finger is on it.
+  Widget _holdButton(Set<int> pointers, IconData icon) {
+    final down = pointers.isNotEmpty;
+    return Listener(
+      onPointerDown: (e) => pointers.add(e.pointer),
+      onPointerUp: (e) => pointers.remove(e.pointer),
+      onPointerCancel: (e) => pointers.remove(e.pointer),
+      child: Container(
+        width: 96,
+        height: 96,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            center: const Alignment(-0.3, -0.4),
+            colors: [Colors.white.withValues(alpha: down ? 0.6 : 0.3), Colors.white.withValues(alpha: down ? 0.35 : 0.12)],
+          ),
+          border: Border.all(color: Colors.white.withValues(alpha: down ? 1 : 0.7), width: 3),
+          boxShadow: down ? const [BoxShadow(color: Color(0x88FFFFFF), blurRadius: 16)] : null,
+        ),
+        alignment: Alignment.center,
+        child: Icon(icon, color: Colors.white, size: 40, shadows: const [Shadow(blurRadius: 4)]),
+      ),
+    );
+  }
+
+  Widget _roundButton(String label, Color color, bool enabled, double fill, {double size = 104}) {
+    final d = size;
     return Container(
       width: d,
       height: d,
@@ -393,6 +447,33 @@ TextStyle _hudText(double size, FontWeight w, {Color color = Colors.white}) => T
       height: 1.05,
       shadows: const [Shadow(blurRadius: 4, color: Colors.black)],
     );
+
+class _RotateOverlay extends StatelessWidget {
+  const _RotateOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: Container(
+        color: const Color(0xEE101418),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Transform.rotate(angle: math.pi / 2, child: const Icon(Icons.stay_current_portrait, size: 80, color: Colors.white)),
+            const SizedBox(height: 16),
+            const Text(
+              'Turn your phone sideways (landscape) to race',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Arc speedometer; the inner ring shows the nitro gauge.
 class SpeedGaugePainter extends CustomPainter {

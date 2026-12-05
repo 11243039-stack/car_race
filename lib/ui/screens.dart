@@ -881,7 +881,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          const Text('Tilt test: hold the phone upright and tilt it left/right like a steering wheel',
+          const Text('Tilt test (only used when Steering is set to Tilt): hold the phone sideways and tilt it like a steering wheel',
               style: TextStyle(color: Colors.white, fontSize: 15)),
           const SizedBox(height: 10),
           SizedBox(
@@ -911,6 +911,15 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
           ),
           const SizedBox(height: 12),
           SwitchListTile(
+            title: const Text('Steering: tilt the phone', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('Off = ◀ ▶ buttons on screen (recommended)', style: TextStyle(color: Colors.white54)),
+            value: p.tiltControl,
+            onChanged: (v) {
+              p.tiltControl = v;
+              Game.save();
+            },
+          ),
+          SwitchListTile(
             title: const Text('Invert steering', style: TextStyle(color: Colors.white)),
             subtitle: const Text('Turn on if tilting right moves the bar left', style: TextStyle(color: Colors.white54)),
             value: p.invertSteer,
@@ -934,7 +943,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
           ),
           const SizedBox(height: 8),
           const Text(
-            'Controls: auto-accelerate · tilt to steer · hold the right button while turning = drift, while straight = brake · left button = Nitro\n'
+            'Controls: auto-accelerate · ◀ ▶ (left thumb) to steer · BRAKE/DRIFT and NITRO on the right · hold BRAKE while turning = drift, while straight = brake\n'
             'Keyboard: ← → steer, Space brake/drift, Shift Nitro',
             style: TextStyle(color: Colors.white70, height: 1.5),
           ),

@@ -12,9 +12,11 @@ class Game {
   static void reset() {
     final keepInvert = profile.invertSteer;
     final keepSens = profile.sensitivity;
+    final keepTilt = profile.tiltControl;
     profile = Profile()
       ..invertSteer = keepInvert
-      ..sensitivity = keepSens;
+      ..sensitivity = keepSens
+      ..tiltControl = keepTilt;
     save();
   }
 }
