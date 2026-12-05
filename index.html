@@ -6,12 +6,12 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Circuit Rush - top-down racing">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
   <!-- Opening from the iPhone Home Screen gives a full-screen game. -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Circuit Rush">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png"/>
@@ -74,6 +74,35 @@
       }
       var t = window.tilt;
       return [t.x, t.y, t.z, angle, t.count];
+    };
+
+    // Full screen. iPhone Safari has no full-screen API for pages, so there
+    // the game explains Add to Home Screen instead.
+    window.fsInfo = function() {
+      var d = document, el = d.documentElement;
+      var iphone = /iPhone|iPod/.test(navigator.userAgent);
+      var supported = !iphone && !!(el.requestFullscreen || el.webkitRequestFullscreen);
+      var active = !!(d.fullscreenElement || d.webkitFullscreenElement);
+      var standalone = window.navigator.standalone === true ||
+        (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches ||
+                               window.matchMedia('(display-mode: fullscreen)').matches));
+      return [supported ? 1 : 0, active ? 1 : 0, standalone ? 1 : 0];
+    };
+    window.toggleFullscreen = function() {
+      var d = document, el = d.documentElement;
+      if (d.fullscreenElement || d.webkitFullscreenElement) {
+        var exit = d.exitFullscreen || d.webkitExitFullscreen;
+        if (exit) exit.call(d);
+        return;
+      }
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) return;
+      var p = req.call(el);
+      if (p && p.then) {
+        p.then(function() {
+          try { screen.orientation.lock('landscape').catch(function() {}); } catch (e) {}
+        }).catch(function() {});
+      }
     };
 
     // Remove any old service worker so updates show up straight away.
