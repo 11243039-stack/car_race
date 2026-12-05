@@ -15,6 +15,7 @@ import 'backdrop.dart';
 import 'common.dart';
 import 'fullscreen.dart';
 import 'story.dart';
+import 'tutorial.dart';
 
 const _racePrize = [600, 350, 200, 100];
 const champPoints = [10, 6, 3, 1];
@@ -49,6 +50,12 @@ class _MenuScreenState extends State<MenuScreen> {
   Future<void> _go(Widget page) async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
     if (mounted) setState(() {});
+  }
+
+  /// Race modes: the How to Play guide comes first, once.
+  Future<void> _goRace(Widget page) async {
+    await TutorialScreen.showOnce(context);
+    if (mounted) await _go(page);
   }
 
   @override
@@ -105,7 +112,7 @@ class _MenuScreenState extends State<MenuScreen> {
                   label: 'CAREER',
                   sub: 'Race single tracks, earn money for cars and upgrades',
                   icon: Icons.flag,
-                  onTap: () => _go(const CareerScreen()),
+                  onTap: () => _goRace(const CareerScreen()),
                 ),
                 const SizedBox(height: 10),
                 BigButton(
@@ -113,7 +120,7 @@ class _MenuScreenState extends State<MenuScreen> {
                   sub: '3 tracks, 2 laps each. Score points for the title',
                   icon: Icons.emoji_events,
                   color: const Color(0xFFB8860B),
-                  onTap: () => _go(const ChampionshipScreen()),
+                  onTap: () => _goRace(const ChampionshipScreen()),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -131,13 +138,19 @@ class _MenuScreenState extends State<MenuScreen> {
                     Expanded(
                       child: BigButton(
                         label: 'SETTINGS',
-                        sub: 'Tilt test',
+                        sub: 'Controls, sound',
                         icon: Icons.settings,
                         color: const Color(0xFF4A5560),
                         onTap: () => _go(const SettingsScreen()),
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 6),
+                TextButton.icon(
+                  onPressed: () => _go(const TutorialScreen()),
+                  icon: const Icon(Icons.help_outline, color: Colors.white),
+                  label: const Text('HOW TO PLAY', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1)),
                 ),
               ],
             );

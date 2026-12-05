@@ -10,6 +10,7 @@ import 'platform/sound.dart';
 import 'ui/backdrop.dart';
 import 'ui/common.dart';
 import 'ui/screens.dart';
+import 'ui/tutorial.dart';
 
 void main() {
   Game.load();
@@ -35,8 +36,11 @@ class CircuitRushApp extends StatelessWidget {
   }
 }
 
-/// `?demo=harbor` (or coastal/desert) opens a race where the AI drives.
+/// `?demo=harbor` (or coastal/desert) opens a race where the AI drives;
+/// `?guide=0..4` opens a How to Play page (for screenshots).
 Widget? _demoRace() {
+  final guide = int.tryParse(Uri.base.queryParameters['guide'] ?? '');
+  if (guide != null) return TutorialScreen(initialPage: guide.clamp(0, 4));
   final id = Uri.base.queryParameters['demo'];
   if (id == null) return null;
   final track = tracks.firstWhere((t) => t.id == id, orElse: () => tracks.first);
