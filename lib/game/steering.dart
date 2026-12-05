@@ -11,7 +11,7 @@ import 'dart:math' as math;
 /// * a neutral angle captured during the countdown, so the player can hold
 ///   the phone however is comfortable;
 /// * a small dead zone (2°) against jitter and a small full-lock angle
-///   (15° by default), so the phone never needs to turn far enough for the
+///   (10° by default), so the phone never needs to turn far enough for the
 ///   screen to rotate.
 ///
 /// Browsers disagree on the sign of the accelerometer axes. When the screen
@@ -19,7 +19,7 @@ import 'dart:math' as math;
 /// in the inverted one. We follow that sign, so steering works either way.
 class TiltSteering {
   static const deadZoneDeg = 2.0;
-  static const fullLockDeg = 15.0;
+  static const fullLockDeg = 10.0;
   static const maxNeutralDeg = 25.0;
 
   /// Degrees of tilt for a full turn at [sensitivity].
@@ -86,8 +86,8 @@ class TiltSteering {
 
     final full = fullLockAt(sensitivity);
     final mag = ((angleDeg.abs() - deadZoneDeg) / (full - deadZoneDeg)).clamp(0.0, 1.0);
-    final target = angleDeg.sign * math.pow(mag, 1.2).toDouble();
-    value += (target - value) * math.min(1.0, dt * 12);
+    final target = angleDeg.sign * mag;
+    value += (target - value) * math.min(1.0, dt * 18);
     return value;
   }
 }

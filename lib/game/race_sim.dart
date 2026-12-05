@@ -97,6 +97,8 @@ class RaceSim {
   final int laps;
   final List<RaceCar> cars;
 
+  static const playerSteerBoost = 1.3;
+
   late final RaceCar player = cars.firstWhere((c) => c.isPlayer);
 
   double countdown = 3.0;
@@ -241,6 +243,9 @@ class RaceSim {
     final highSpeedDamp = 1 - 0.4 * (vf / s.maxSpeed).clamp(0.0, 1.2);
     var turn = car.steer * s.turnRate * speedFactor * highSpeedDamp;
     if (car.drifting) turn *= 1.45;
+    // Player steering is a bit sharper than the AI's (whose corner speed is
+    // tuned from turnRate), so the car answers the tilt quickly.
+    if (car.isPlayer && !autopilot) turn *= playerSteerBoost;
     car.heading = wrapAngle(car.heading + turn * h);
 
     final g = car.drifting
