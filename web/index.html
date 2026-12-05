@@ -65,22 +65,38 @@
       if (window._tiltOn) return;
       window._tiltOn = true;
       var t = window.tilt, peaks = [], lastPeak = 0, shakeUntil = 0, flickAt = 0, lastFlick = 0;
+      var lastJolt = -1e9;
       window.addEventListener('devicemotion', function(e) {
         var a = e.accelerationIncludingGravity;
         if (!a || a.x == null) return;
-        t.x = a.x;
-        t.y = a.y;
-        t.z = a.z;
-        t.count++;
         var now = Date.now();
 
-        // Shake: three strong jolts within 0.8 s (gravity removed).
-        var l = e.acceleration, m;
-        if (l && l.x != null) {
+        // Movement of the phone (gravity removed).
+        var l = e.acceleration, hasLin = !!(l && l.x != null), m;
+        if (hasLin) {
           m = Math.sqrt(l.x * l.x + l.y * l.y + l.z * l.z);
         } else {
           m = Math.abs(Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - 9.81);
         }
+        if (m > 6) lastJolt = now;
+
+        // Steering uses gravity only, so shaking the phone (for Nitro) does
+        // not steer. While the phone is being jolted, and shortly after,
+        // the last steady reading is kept.
+        if (t.count === 0 || now - lastJolt > 200) {
+          if (hasLin) {
+            t.x = a.x - l.x;
+            t.y = a.y - l.y;
+            t.z = a.z - l.z;
+          } else {
+            t.x = a.x;
+            t.y = a.y;
+            t.z = a.z;
+          }
+        }
+        t.count++;
+
+        // Shake: three strong jolts within 0.8 s.
         if (m > 12 && now - lastPeak > 90) { lastPeak = now; peaks.push(now); }
         while (peaks.length && now - peaks[0] > 800) peaks.shift();
         if (peaks.length >= 3 && now > shakeUntil) {
