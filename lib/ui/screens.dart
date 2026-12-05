@@ -938,6 +938,29 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
               Game.save();
             },
           ),
+          ListTile(
+            title: const Text('Engine sound', style: TextStyle(color: Colors.white)),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final e in Sound.engineChoices)
+                    ChoiceChip(
+                      label: Text(_engineLabel(e)),
+                      selected: p.engineSound == e,
+                      onSelected: (_) {
+                        setState(() => p.engineSound = e);
+                        Sound.unlock();
+                        Sound.preview(Sound.resolveEngine(e, p.selected));
+                        Game.save();
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
           SwitchListTile(
             title: const Text('Also steer by tilting the phone', style: TextStyle(color: Colors.white)),
             subtitle: const Text('Adds tilt steering. The ◀ ▶ buttons always work and take priority.', style: TextStyle(color: Colors.white54)),
@@ -1004,3 +1027,12 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
     );
   }
 }
+
+String _engineLabel(String e) => const {
+      'auto': 'Auto (per car)',
+      'truck': 'Truck',
+      'sport': 'Sport',
+      'race': 'Race',
+      'electric': 'Electric',
+      'retro': 'Retro 8-bit',
+    }[e] ?? e;

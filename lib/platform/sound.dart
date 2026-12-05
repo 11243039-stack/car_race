@@ -19,6 +19,12 @@ external void _stop();
 @JS('sfx.setMuted')
 external void _setMuted(bool muted);
 
+@JS('sfx.setEngine')
+external void _setEngine(String name);
+
+@JS('sfx.preview')
+external void _preview(String name);
+
 /// Thin wrapper over the synthesised sound effects. Every call is safe to make
 /// even when audio is unavailable.
 class Sound {
@@ -39,6 +45,27 @@ class Sound {
   static void stop() => _safe(() => _stop());
 
   static void setMuted(bool muted) => _safe(() => _setMuted(muted));
+
+  /// Engine voices the player can pick in Settings ('auto' = per car).
+  static const engineChoices = ['auto', 'truck', 'sport', 'race', 'electric', 'retro'];
+
+  /// The voice to use for [choice] when driving [carId].
+  static String resolveEngine(String choice, String carId) {
+    if (choice != 'auto' && engineChoices.contains(choice)) return choice;
+    switch (carId) {
+      case 'truck':
+        return 'truck';
+      case 'apex':
+        return 'race';
+      default:
+        return 'sport';
+    }
+  }
+
+  static void setEngine(String name) => _safe(() => _setEngine(name));
+
+  /// Revs the given engine voice once (call from a tap).
+  static void preview(String name) => _safe(() => _preview(name));
 
   static void _safe(void Function() f) {
     try {

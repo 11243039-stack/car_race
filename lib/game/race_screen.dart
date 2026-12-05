@@ -59,6 +59,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
+    Sound.setEngine(Sound.resolveEngine(Game.profile.engineSound, widget.config.playerCar.id));
     // Demo only: ?skip=<seconds> fast-forwards the race (for screenshots).
     final skip = widget.autopilot ? double.tryParse(Uri.base.queryParameters['skip'] ?? '') : null;
     if (skip != null) {

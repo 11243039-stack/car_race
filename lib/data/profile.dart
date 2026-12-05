@@ -17,6 +17,7 @@ class Profile {
   /// false = on-screen ◀ ▶ buttons (default), true = tilt the phone.
   bool tiltControl = false;
   bool soundOn = true;
+  String engineSound = 'auto';
   double sensitivity = 1.0;
 
   CarSpec get selectedCar => carById(selected);
@@ -41,6 +42,7 @@ class Profile {
         'invertSteer': invertSteer,
         'tiltControl': tiltControl,
         'soundOn': soundOn,
+        'engineSound': engineSound,
         'sensitivity': sensitivity,
       };
 
@@ -66,6 +68,7 @@ class Profile {
       p.invertSteer = j['invertSteer'] as bool? ?? false;
       p.tiltControl = j['tiltControl'] as bool? ?? false;
       p.soundOn = j['soundOn'] as bool? ?? true;
+      p.engineSound = j['engineSound'] as String? ?? 'auto';
       p.sensitivity = (j['sensitivity'] as num?)?.toDouble() ?? 1.0;
     } catch (_) {
       return Profile();
