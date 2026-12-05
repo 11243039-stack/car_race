@@ -13,10 +13,12 @@ class Game {
     final keepInvert = profile.invertSteer;
     final keepSens = profile.sensitivity;
     final keepTilt = profile.tiltControl;
+    final keepSound = profile.soundOn;
     profile = Profile()
       ..invertSteer = keepInvert
       ..sensitivity = keepSens
-      ..tiltControl = keepTilt;
+      ..tiltControl = keepTilt
+      ..soundOn = keepSound;
     save();
   }
 }

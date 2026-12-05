@@ -6,12 +6,14 @@ import 'data/tracks.dart';
 import 'game/race_screen.dart';
 import 'game/race_setup.dart';
 import 'platform/browser.dart';
+import 'platform/sound.dart';
 import 'ui/backdrop.dart';
 import 'ui/common.dart';
 import 'ui/screens.dart';
 
 void main() {
   Game.load();
+  Sound.setMuted(!Game.profile.soundOn);
   runApp(const CircuitRushApp());
 }
 
@@ -59,6 +61,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _start() async {
     // Call straight away (no await before it) to stay inside the tap.
+    Sound.unlock();
     final future = Browser.requestMotion();
     setState(() => _status = 'Requesting motion sensor access...\n(If no prompt appears, tap the screen again)');
     final result = await future;

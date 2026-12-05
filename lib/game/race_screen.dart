@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../platform/browser.dart';
+import '../platform/sound.dart';
 import '../ui/fullscreen.dart';
 import 'effects.dart';
 import 'race_painter.dart';
@@ -42,6 +43,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   final Set<int> _rightPointers = {};
   double _buttonSteer = 0;
   bool _portrait = false;
+
+  // Sound bookkeeping.
+  int _lastCount = 0;
+  bool _goPlayed = false;
+  bool _finishPlayed = false;
+  bool _wasNitro = false;
+  int _lastEvent = 0;
+  double _lastCrash = -1;
   bool _paused = false;
   bool _hasTilt = false;
   double _finishDelay = 0;
@@ -64,6 +73,7 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    Sound.stop();
     ticker.dispose();
     frame.dispose();
     trackPicture.dispose();
@@ -73,10 +83,14 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
   void _tick(Duration elapsed) {
     final dt = ((elapsed - _last).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _last = elapsed;
-    if (_paused || _portrait) return;
+    if (_paused || _portrait) {
+      Sound.stop();
+      return;
+    }
 
     _readInput(dt);
     sim.step(dt);
+    _audio();
     effects.update(dt, sim);
     camera.follow(sim.player, dt);
 
@@ -89,6 +103,57 @@ class _RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateM
       }
     }
     frame.value++;
+  }
+
+  void _audio() {
+    final p = sim.player;
+    if (sim.finished) {
+      if (!_finishPlayed) {
+        _finishPlayed = true;
+        Sound.stop();
+        Sound.play('finish');
+      }
+      return;
+    }
+    if (!sim.started) {
+      final n = sim.countdown.ceil();
+      if (n != _lastCount && n >= 1 && n <= 3) Sound.play('beep');
+      _lastCount = n;
+    } else if (!_goPlayed) {
+      _goPlayed = true;
+      Sound.play('go');
+    }
+
+    final ratio = (p.speed / p.stats.maxSpeed).clamp(0.0, 1.3) / 1.3;
+    Sound.engine(ratio, nitro: p.nitroActive, on: true);
+    final sliding = p.drifting ? (p.slip / 0.6).clamp(0.35, 1.0) : (p.slip > 0.35 && p.speed > 90 ? 0.35 : 0.0);
+    Sound.skid(sliding);
+
+    if (p.nitroActive && !_wasNitro) Sound.play('nitro');
+    _wasNitro = p.nitroActive;
+
+    // Crashes near the player (sim.impacts is drained by the effects later).
+    for (final at in sim.impacts) {
+      final d = (at - p.pos).distance;
+      if (d < 350 && sim.time - _lastCrash > 0.15) {
+        _lastCrash = sim.time;
+        Sound.play('crash', (1 - d / 350).clamp(0.25, 1.0));
+      }
+    }
+
+    final fresh = (sim.eventCount - _lastEvent).clamp(0, sim.events.length);
+    for (final e in sim.events.sublist(sim.events.length - fresh)) {
+      if (e.text == '+NITRO') {
+        Sound.play('pickup');
+      } else if (e.text.startsWith('LAP') || e.text == 'FINAL LAP') {
+        Sound.play('lap');
+      } else if (e.text.contains('DRIFT')) {
+        Sound.play('score');
+      } else if (e.text == 'COMBO LOST') {
+        Sound.play('lost');
+      }
+    }
+    _lastEvent = sim.eventCount;
   }
 
   void _readInput(double dt) {

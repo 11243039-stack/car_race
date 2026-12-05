@@ -142,7 +142,11 @@ class RaceSim {
     }
   }
 
+  /// Total events ever raised (the list itself only keeps the latest few).
+  int eventCount = 0;
+
   void _event(String text, {Color color = const Color(0xFFFFFFFF)}) {
+    eventCount++;
     events.add(RaceEvent(text, time, color: color));
     if (events.length > 6) events.removeAt(0);
   }

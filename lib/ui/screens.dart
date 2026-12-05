@@ -10,6 +10,7 @@ import '../game/race_setup.dart';
 import '../game/steering.dart';
 import '../game/track_geometry.dart';
 import '../platform/browser.dart';
+import '../platform/sound.dart';
 import 'backdrop.dart';
 import 'common.dart';
 import 'fullscreen.dart';
@@ -924,6 +925,19 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
             style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
           const SizedBox(height: 12),
+          SwitchListTile(
+            title: const Text('Sound', style: TextStyle(color: Colors.white)),
+            subtitle: const Text('Engine, tires, nitro, crashes. If silent, check the ring/silent switch.',
+                style: TextStyle(color: Colors.white54)),
+            value: p.soundOn,
+            onChanged: (v) {
+              setState(() => p.soundOn = v);
+              Sound.unlock();
+              Sound.setMuted(!v);
+              if (v) Sound.play('pickup');
+              Game.save();
+            },
+          ),
           SwitchListTile(
             title: const Text('Also steer by tilting the phone', style: TextStyle(color: Colors.white)),
             subtitle: const Text('Adds tilt steering. The ◀ ▶ buttons always work and take priority.', style: TextStyle(color: Colors.white54)),
