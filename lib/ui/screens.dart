@@ -65,6 +65,12 @@ class _MenuScreenState extends State<MenuScreen> {
   /// Race modes: the How to Play guide comes first, once.
   Future<void> _goRace(Widget page) async {
     await TutorialScreen.showOnce(context);
+    if (!mounted) return;
+    if (Game.profile.driverName.trim().isEmpty) {
+      final name = await askDriverName(context, firstTime: true);
+      if (name == null || !mounted) return;
+      setState(() {});
+    }
     if (mounted) await _go(page);
   }
 
@@ -215,7 +221,7 @@ class _CareerScreenState extends State<CareerScreen> {
     final car = p.selectedCar;
     final result = await runRace(
       context,
-      RaceConfig(track: tracks[trackIndex], playerCar: car, playerLevels: p.levelsFor(car.id), modeLabel: 'Career'),
+      RaceConfig(track: tracks[trackIndex], playerCar: car, playerLevels: p.levelsFor(car.id), modeLabel: 'Career', playerName: p.displayName),
     );
     if (result == null || !mounted) return;
     final prize = careerPrize(result.playerPosition, trackIndex, car.carClass);
@@ -378,7 +384,7 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
     final track = tracks[raceIndex];
     final result = await runRace(
       context,
-      RaceConfig(track: track, playerCar: car, playerLevels: p.levelsFor(car.id), modeLabel: 'Championship'),
+      RaceConfig(track: track, playerCar: car, playerLevels: p.levelsFor(car.id), modeLabel: 'Championship', playerName: p.displayName),
     );
     if (result == null || !mounted) return;
     for (final row in result.rows) {
@@ -485,7 +491,7 @@ class _ChampionshipScreenState extends State<ChampionshipScreen> {
                   SizedBox(width: 28, child: Text('${i + 1}', style: const TextStyle(color: Colors.white54, fontWeight: FontWeight.w800))),
                   Expanded(
                     child: Text(
-                      standings[i].key,
+                      standings[i].key == 'You' ? Game.profile.displayName : standings[i].key,
                       style: TextStyle(
                         color: standings[i].key == 'You' ? accent : Colors.white,
                         fontWeight: standings[i].key == 'You' ? FontWeight.w900 : FontWeight.w500,
@@ -978,6 +984,17 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
             style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
           const SizedBox(height: 12),
+          ListTile(
+            leading: const Icon(Icons.badge, color: Colors.white70),
+            title: const Text('Driver name', style: TextStyle(color: Colors.white)),
+            subtitle: Text(p.driverName.trim().isEmpty ? 'Not set yet' : p.driverName,
+                style: const TextStyle(color: Colors.white54)),
+            trailing: const Icon(Icons.edit, color: Colors.white54),
+            onTap: () async {
+              await askDriverName(context);
+              if (mounted) setState(() {});
+            },
+          ),
           SwitchListTile(
             title: const Text('Sound', style: TextStyle(color: Colors.white)),
             subtitle: const Text('Engine, tires, nitro, crashes. If silent, check the ring/silent switch.',
@@ -1307,4 +1324,65 @@ Widget _raceMedal(RaceResult result) {
       ],
     ),
   );
+}
+
+// ----------------------------------------------------------- Driver name
+
+const driverNameMax = 10;
+
+/// Asks for the player's driver name and saves it. Returns null if cancelled.
+Future<String?> askDriverName(BuildContext context, {bool firstTime = false}) async {
+  final ctrl = TextEditingController(text: Game.profile.driverName);
+  final name = await showDialog<String>(
+    context: context,
+    barrierDismissible: !firstTime,
+    builder: (context) {
+      void submit() {
+        final v = ctrl.text.trim();
+        Navigator.of(context).pop(v.isEmpty ? 'Driver' : v);
+      }
+
+      return AlertDialog(
+        backgroundColor: card,
+        title: Text(firstTime ? 'Who is behind the wheel?' : 'Driver name',
+            style: const TextStyle(color: Color(0xFFFFC94D), fontWeight: FontWeight.w900)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (firstTime)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: Text('You drive a delivery truck at the harbor. What is your name?',
+                      style: TextStyle(color: Colors.white70, fontSize: 15)),
+                ),
+              TextField(
+                controller: ctrl,
+                autofocus: true,
+                maxLength: driverNameMax,
+                textCapitalization: TextCapitalization.words,
+                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                decoration: const InputDecoration(
+                  hintText: 'Driver',
+                  hintStyle: TextStyle(color: Colors.white30),
+                  counterStyle: TextStyle(color: Colors.white38),
+                ),
+                onSubmitted: (_) => submit(),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          if (!firstTime) TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          FilledButton(onPressed: submit, child: const Text('OK')),
+        ],
+      );
+    },
+  );
+  ctrl.dispose();
+  if (name == null) return null;
+  Game.profile.driverName = name;
+  Game.save();
+  return name;
 }

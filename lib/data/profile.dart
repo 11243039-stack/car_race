@@ -46,6 +46,12 @@ class Profile {
 
   /// Garage showroom turns with the compass.
   bool compassGarage = true;
+  /// The player's own driver name ('' = not chosen yet).
+  String driverName = '';
+
+  /// Name shown in standings and story.
+  String get displayName => driverName.trim().isEmpty ? 'Driver' : driverName.trim();
+
   bool soundOn = true;
   bool musicOn = true;
   String engineSound = 'auto';
@@ -80,6 +86,7 @@ class Profile {
         'shakeNitro': shakeNitro,
         'flickDrift': flickDrift,
         'compassGarage': compassGarage,
+        'driverName': driverName,
         'soundOn': soundOn,
         'musicOn': musicOn,
         'engineSound': engineSound,
@@ -118,6 +125,7 @@ class Profile {
       p.shakeNitro = j['shakeNitro'] as bool? ?? true;
       p.flickDrift = j['flickDrift'] as bool? ?? true;
       p.compassGarage = j['compassGarage'] as bool? ?? true;
+      p.driverName = j['driverName'] as String? ?? '';
       p.soundOn = j['soundOn'] as bool? ?? true;
       p.musicOn = j['musicOn'] as bool? ?? true;
       p.engineSound = j['engineSound'] as String? ?? 'auto';

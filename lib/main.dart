@@ -25,7 +25,7 @@ class CircuitRushApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Circuit Rush',
+      title: 'Tilt Rush',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
@@ -39,7 +39,7 @@ class CircuitRushApp extends StatelessWidget {
 
 /// `?demo=harbor` (or coastal/desert) opens a race where the AI drives;
 /// `?guide=0..4` opens a How to Play page and `?screen=menu|career|
-/// championship|garage|settings` opens that screen (for screenshots).
+/// championship|garage|settings|name` opens that screen (for screenshots).
 Widget? _demoRace() {
   switch (Uri.base.queryParameters['screen']) {
     case 'menu':
@@ -52,6 +52,8 @@ Widget? _demoRace() {
       return const GarageScreen();
     case 'settings':
       return const SettingsScreen();
+    case 'name':
+      return const _NamePreview();
   }
   final guide = int.tryParse(Uri.base.queryParameters['guide'] ?? '');
   if (guide != null) return TutorialScreen(initialPage: guide.clamp(0, 4));
@@ -136,4 +138,23 @@ class _SplashScreenState extends State<SplashScreen> {
       ),
     );
   }
+}
+
+/// `?screen=name`: the menu with the first-time driver name dialog open.
+class _NamePreview extends StatefulWidget {
+  const _NamePreview();
+
+  @override
+  State<_NamePreview> createState() => _NamePreviewState();
+}
+
+class _NamePreviewState extends State<_NamePreview> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => askDriverName(context, firstTime: true));
+  }
+
+  @override
+  Widget build(BuildContext context) => const MenuScreen();
 }

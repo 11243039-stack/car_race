@@ -62,7 +62,7 @@ class ScreenFrame extends StatelessWidget {
   }
 }
 
-/// "CIRCUIT RUSH" with a hot gradient.
+/// "TILT RUSH" with a hot gradient.
 class GameTitle extends StatelessWidget {
   const GameTitle({super.key, this.size = 48, this.center = false});
   final double size;
@@ -74,13 +74,6 @@ class GameTitle extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
-        Text('PROJECT',
-            style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.8),
-                fontSize: size * 0.34,
-                letterSpacing: size * 0.18,
-                fontWeight: FontWeight.w800,
-                shadows: const [Shadow(blurRadius: 8)])),
         ShaderMask(
           shaderCallback: (r) => const LinearGradient(
             colors: [Color(0xFFFFE066), Color(0xFFFF7A1A), Color(0xFFFF2D55)],
@@ -89,7 +82,7 @@ class GameTitle extends StatelessWidget {
             // Room for the italic overhang so the gradient covers it.
             padding: EdgeInsets.only(right: size * 0.18),
             child: Text(
-            'CIRCUIT RUSH',
+            'TILT RUSH',
             style: TextStyle(
               color: Colors.white,
               fontSize: size,

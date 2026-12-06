@@ -93,7 +93,7 @@ class _HomeScreenHelp extends StatelessWidget {
             Text('1.  Tap the Share button (square with an arrow ↑)', style: step),
             Text('2.  Choose "Add to Home Screen"', style: step),
             Text('3.  Tap "Add"', style: step),
-            Text('4.  Open Circuit Rush from its new icon', style: step),
+            Text('4.  Open Tilt Rush from its new icon', style: step),
             SizedBox(height: 12),
             Text('To leave, swipe up from the bottom like any app. Your progress is kept.',
                 style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.4)),

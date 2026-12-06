@@ -1,11 +1,11 @@
 {
-    "name": "Circuit Rush",
-    "short_name": "Circuit Rush",
+    "name": "Tilt Rush",
+    "short_name": "Tilt Rush",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#12161C",
     "theme_color": "#12161C",
-    "description": "Circuit Rush - top-down racing",
+    "description": "Tilt Rush - top-down racing",
     "orientation": "landscape",
     "prefer_related_applications": false,
     "icons": [

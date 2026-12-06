@@ -12,6 +12,7 @@ class RaceConfig {
     required this.playerLevels,
     this.laps = 2,
     this.modeLabel = 'Career',
+    this.playerName = 'You',
   });
 
   final TrackDef track;
@@ -19,6 +20,7 @@ class RaceConfig {
   final Map<Upgrade, int> playerLevels;
   final int laps;
   final String modeLabel;
+  final String playerName;
 }
 
 RaceSim buildRace(RaceConfig c) {
@@ -34,7 +36,7 @@ RaceSim buildRace(RaceConfig c) {
         isChampion: ais[i].champion,
       ),
     // The player starts at the back of the grid.
-    RaceCar(name: 'You', stats: computeStats(c.playerCar, c.playerLevels), isPlayer: true),
+    RaceCar(name: c.playerName, stats: computeStats(c.playerCar, c.playerLevels), isPlayer: true),
   ];
   return RaceSim(track: TrackGeometry.of(c.track), laps: c.laps, cars: cars);
 }
