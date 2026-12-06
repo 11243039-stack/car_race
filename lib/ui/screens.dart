@@ -314,9 +314,7 @@ class TrackCard extends StatelessWidget {
                         style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
                     Text('Surface: ${track.surface.label} · Difficulty: ${track.difficulty}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
                     Text(track.feature, style: const TextStyle(color: Colors.white54, fontSize: 13)),
-                    if (Game.profile.bestLaps[track.id] != null)
-                      Text('Lap record: ${formatTime(Game.profile.bestLaps[track.id])}',
-                          style: const TextStyle(color: Color(0xFFFFC94D), fontSize: 13, fontWeight: FontWeight.w700)),
+                    _medalLine(track.id),
                   ],
                 ),
               ),
@@ -587,6 +585,7 @@ class ResultsScreen extends StatelessWidget {
                   style: const TextStyle(color: Colors.white54, fontSize: 13)),
           ],
         ),
+        _raceMedal(result),
         if (extra != null) ...[const SizedBox(height: 6), Text(extra!, style: const TextStyle(color: Color(0xFF7CFF8A), fontSize: 16))],
         const SizedBox(height: 12),
         for (final l in lines)
@@ -1240,4 +1239,72 @@ class _CompassCarState extends State<_CompassCar> with SingleTickerProviderState
       ],
     );
   }
+}
+
+// ---------------------------------------------------------------- Medals
+
+/// Round medal badge.
+Widget medalBadge(Medal? m, {double size = 22}) {
+  return Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: m?.color ?? Colors.white10,
+      border: Border.all(color: m == null ? Colors.white24 : Colors.white70, width: 1.5),
+      boxShadow: m == null ? null : [BoxShadow(color: m.color.withValues(alpha: 0.5), blurRadius: 6)],
+    ),
+    child: Icon(Icons.emoji_events, size: size * 0.6, color: m == null ? Colors.white30 : Colors.black87),
+  );
+}
+
+/// Track card line: best medal, lap record and the next target.
+Widget _medalLine(String trackId) {
+  final best = Game.profile.bestLaps[trackId];
+  final m = medalFor(trackId, best);
+  final next = nextMedal(m);
+  return Padding(
+    padding: const EdgeInsets.only(top: 3),
+    child: Row(
+      children: [
+        medalBadge(m, size: 20),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            [
+              if (best != null) 'Lap record ${formatTime(best)}',
+              if (next != null) '${next.label}: ${formatTime(medalTime(trackId, next))}' else 'All medals won!',
+            ].join('  ·  '),
+            style: TextStyle(color: m?.color ?? Colors.white60, fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Results line: medal earned with this race's best lap.
+Widget _raceMedal(RaceResult result) {
+  final id = result.track.id;
+  final m = medalFor(id, result.bestLap);
+  final next = nextMedal(m);
+  return Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Row(
+      children: [
+        medalBadge(m, size: 24),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            m == null ? 'No medal this time' : '${m.label.toUpperCase()} MEDAL',
+            style: TextStyle(color: m?.color ?? Colors.white60, fontSize: 15, fontWeight: FontWeight.w900),
+          ),
+        ),
+        if (next != null) ...[
+          const SizedBox(width: 8),
+          Text('${next.label}: ${formatTime(medalTime(id, next))}', style: const TextStyle(color: Colors.white54, fontSize: 13)),
+        ],
+      ],
+    ),
+  );
 }

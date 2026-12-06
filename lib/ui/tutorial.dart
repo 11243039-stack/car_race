@@ -69,6 +69,7 @@ const _pages = [
     'Pause (top-right) → Softer / Sharper to tune the tilt mid-race.',
     'SETTINGS: left/right steering buttons, steering assist, shake and flick, camera, engine sound.',
     'Garage: turn around with the phone to see your car from every side (compass).',
+    'Fast laps win bronze, silver and gold medals on each track.',
     'Beat the champion of the top class to finish your Career.',
   ]),
 ];

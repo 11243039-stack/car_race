@@ -173,3 +173,45 @@ const tracks = <TrackDef>[
     ),
   ),
 ];
+
+// ------------------------------------------------------------------ Medals
+
+enum Medal {
+  gold('Gold', Color(0xFFFFC94D)),
+  silver('Silver', Color(0xFFC9D1DA)),
+  bronze('Bronze', Color(0xFFCD7F32));
+
+  const Medal(this.label, this.color);
+  final String label;
+  final Color color;
+}
+
+/// Lap time (seconds) needed for gold, silver and bronze on each track.
+/// Set from simulated laps: bronze is reachable with the truck, silver
+/// with the Street Comet, gold needs the Apex GT and a clean lap.
+const Map<String, List<double>> medalTimes = {
+  'harbor': [21.5, 25.0, 28.0],
+  'coastal': [21.0, 24.5, 27.0],
+  'desert': [23.0, 27.0, 32.0],
+};
+
+/// Medal for a lap of [lap] seconds on [trackId], or null.
+Medal? medalFor(String trackId, double? lap) {
+  final t = medalTimes[trackId];
+  if (t == null || lap == null) return null;
+  for (var i = 0; i < Medal.values.length; i++) {
+    if (lap <= t[i]) return Medal.values[i];
+  }
+  return null;
+}
+
+/// The next medal to aim for after [current] (null = already gold).
+Medal? nextMedal(Medal? current) => switch (current) {
+      null => Medal.bronze,
+      Medal.bronze => Medal.silver,
+      Medal.silver => Medal.gold,
+      Medal.gold => null,
+    };
+
+/// Lap time needed for [medal] on [trackId].
+double medalTime(String trackId, Medal medal) => medalTimes[trackId]![medal.index];
